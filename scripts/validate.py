@@ -34,12 +34,20 @@ MOR_DOMAINS = {
     "生活与安全", "学校生活", "家庭与亲情", "社会规则", "公民与国家", "自然与环境",
     "生命安全与健康教育", "法治教育", "中华优秀传统文化教育", "革命传统教育", "国情教育",
 }
-HIS_DOMAINS = {"中国古代史", "中国近代史", "中国现代史", "世界古代史", "世界近代史", "世界现代史"}
-GEO_DOMAINS = {"地球与地图", "世界地理", "中国地理"}
-BIO_DOMAINS = {
+HIS_JUNIOR_DOMAINS = {"中国古代史", "中国近代史", "中国现代史", "世界古代史", "世界近代史", "世界现代史"}
+# 高中历史：必修（纲要上、下）沿用六个时代 domain，选择性必修三册各有自己的 domain。
+HIS_SENIOR_ONLY_DOMAINS = {"国家制度与社会治理", "经济与社会生活", "文化交流与传播"}
+HIS_DOMAINS = HIS_JUNIOR_DOMAINS | HIS_SENIOR_ONLY_DOMAINS
+GEO_JUNIOR_DOMAINS = {"地球与地图", "世界地理", "中国地理"}
+GEO_SENIOR_DOMAINS = {"自然地理基础", "人文地理基础", "区域发展", "资源环境与国家安全"}
+GEO_DOMAINS = GEO_JUNIOR_DOMAINS | GEO_SENIOR_DOMAINS
+BIO_JUNIOR_DOMAINS = {
     "生物体的结构层次", "生物的多样性", "生物与环境", "植物的生活",
     "人体生理与健康", "遗传与进化", "生物学与社会·跨学科实践",
 }
+# 高中生物学的「遗传与进化」「生物与环境」与初中同名，共用 domain。
+BIO_SENIOR_DOMAINS = {"分子与细胞", "遗传与进化", "稳态与调节", "生物与环境", "生物技术与工程"}
+BIO_DOMAINS = BIO_JUNIOR_DOMAINS | BIO_SENIOR_DOMAINS
 CHEM_DOMAINS = {
     "科学探究与化学实验", "物质的性质与应用", "物质的组成与结构",
     "物质的化学变化", "化学与社会·跨学科实践",
@@ -124,19 +132,52 @@ CHEM_HS_STD_CODES = {
 CHEM_HS_STD_ID_RE = re.compile(
     r"^cks-hs-2017:(B[12]|S[123])\.(EX|IN|ST|OR|SO|TH|DR|AQ|EL|AT|MO|CR|OS|HY|BM|PM)\.(\d{2,})$"
 )
+# 高中历史、地理、生物学课标：<前缀>-hs-2017:<B1|B2|S1|S2|S3>.<NN>，编号在册内连续。编号是本图谱编的。
+SENIOR3_STD_RE = {
+    "history": re.compile(r"^chs-hs-2017:(B1|B2|S1|S2|S3)\.(\d{2,})$"),
+    "geography": re.compile(r"^cgs-hs-2017:(B1|B2|S1|S2|S3)\.(\d{2,})$"),
+    "biology": re.compile(r"^cbs-hs-2017:(B1|B2|S1|S2|S3)\.(\d{2,})$"),
+}
+SENIOR3_STD_OBJ = {"history": "history_senior", "geography": "geography_senior", "biology": "biology_senior"}
+SENIOR3_STD_TITLE = {
+    "history": "普通高中历史课程标准（2017年版2020年修订）",
+    "geography": "普通高中地理课程标准（2017年版2020年修订）",
+    "biology": "普通高中生物学课程标准（2017年版2020年修订）",
+}
+SENIOR3_LABEL = {"history": "历史", "geography": "地理", "biology": "生物"}
+SENIOR3_DOMAINS = {"history": HIS_DOMAINS, "geography": GEO_SENIOR_DOMAINS, "biology": BIO_SENIOR_DOMAINS}
+# 高中思想政治：czs-hs-2017:<B1–B4|S1–S3>.<NN>。七册，grade 10–16。编号是本图谱编的。
+POL_DOMAINS = (
+    "中国特色社会主义", "经济与社会", "政治与法治", "哲学与文化",
+    "当代国际政治与经济", "法律与生活", "逻辑与思维",
+)
+POL_HS_STD_ID_RE = re.compile(r"^czs-hs-2017:(B[1-4]|S[1-3])\.(\d{2,})$")
+POL_HS_BOOK = {
+    10: "必修一", 11: "必修二", 12: "必修三", 13: "必修四",
+    14: "选必一", 15: "选必二", 16: "选必三",
+}
+POL_HS_CHAPTER_RE = re.compile(
+    r"^(必修一|必修二|必修三|必修四|选必一|选必二|选必三) 第[一二三四五六七八九十]+课 \S+(?: \S+)?$"
+)
 ZH_STD_ID_RE = re.compile(r"^ccs-2022:([1234])\.(PY|SZ|CY|JZ|YD|GS|XZ|WY|MZ)\.(\d{2,})$")
+# 高中语文：ccs-hs-2017:<B1|B2|S1|S2|S3>.<NN>。编号是本图谱编的，不是教育部原编号。
+ZH_HS_STD_ID_RE = re.compile(r"^ccs-hs-2017:(B1|B2|S1|S2|S3)\.(\d{2,})$")
+ZH_HS_BOOK = {10: "必修上", 11: "必修下", 12: "选必上", 13: "选必中", 14: "选必下"}
+ZH_HS_CHAPTER_RE = re.compile(
+    r"^(必修上|必修下|选必上|选必中|选必下) (?:第[一二三四五六七八]单元 \S+|古诗词诵读 \S+)$"
+)
 EN_PROMPT_START_RE = re.compile(r"^(同一|上题|该题|同上)")
 EN_PROMPT_BAN_RE = re.compile(r"本知识点|课标|是否要求")
 CORE_FIELDS = ["id", "name", "domain", "grade", "semester", "chapter", "type",
                "description", "mastery_criteria", "diagnostic_question", "external"]
 EXT_FIELDS = ["id", "name", "domain", "grade", "description", "external"]
 # cnm_001 初中正式；cnm_p001 小学正式；cnm_h001 高中正式。cne_p001 小学英语，cne_j001 初中英语，cne_h001 高中英语。
-# cnp_001 初中物理；cnp_h001 高中物理（必修一至选必三，grade 10–15）。cnc_p001 小学语文，cnc_j001 初中语文；cns_p001 小学科学；cnd_p001 小学道德与法治，cnd_j001 初中道德与法治；cnh_j001 初中历史；cng_j001 初中地理；cnb_j001 初中生物；cnk_j001 初中化学；cnk_h001 高中化学（grade 10 必修一、11 必修二、12 选必一、13 选必二、14 选必三）。
-ID_RE = re.compile(r"^(?:cnm_(?:p|h)?|cne_[pjh]|cnp_h?|cnc_[pj]|cns_p|cnd_[pj]|cnh_j|cng_j|cnb_j|cnk_[jh])\d{3,}$")
+# cnp_001 初中物理；cnp_h001 高中物理（必修一至选必三，grade 10–15）。cnc_p001 小学语文，cnc_j001 初中语文，cnc_h001 高中语文（10 必修上、11 必修下、12 选必上、13 选必中、14 选必下）；cns_p001 小学科学；cnd_p001 小学道德与法治，cnd_j001 初中道德与法治；cnh_j001 初中历史，cnh_h001 高中历史；cng_j001 初中地理，cng_h001 高中地理；cnb_j001 初中生物，cnb_h001 高中生物（三科高中点 grade 10 必修一、11 必修二、12 选必一、13 选必二、14 选必三）；cnk_j001 初中化学；cnk_h001 高中化学（grade 10 必修一、11 必修二、12 选必一、13 选必二、14 选必三）。cnz_h001 高中思想政治（仅高中：10–13 必修一至四，14–16 选必一至三）。
+ID_RE = re.compile(r"^(?:cnm_(?:p|h)?|cne_[pjh]|cnp_h?|cnc_[pjh]|cns_p|cnd_[pj]|cnh_[jh]|cng_[jh]|cnb_[jh]|cnk_[jh]|cnz_h)\d{3,}$")
 # 10、11 是必修第一、二册；12、13、14 是选择性必修第一、二、三册，不是教学年份。
 GRADES = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
 ALIASES_PATH = os.path.join(ROOT, "data", "id-aliases.json")
-ALIAS_ID_RE = re.compile(r"^cnm_ext_\d{3,}$")
+ALIAS_ID_RE = re.compile(r"^(cnm_ext_\d{3,}|cns_p\d{3,})$")
 # 教材版本对照（可选）：topic.mappings 与 data/mappings/*.json，说明见 docs/edition-mappings.md
 MAPPINGS_DIR = os.path.join(ROOT, "data", "mappings")
 EDITION_KEY_RE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
@@ -144,6 +185,18 @@ EDITION_RESERVED = {"renjiao_math", "pep_math"}  # 人教版就是 topic 自己�
 MAPPING_TERMS = ("上", "下", "全")
 MAPPING_ENTRY_FIELDS = {"grade", "term", "unit", "chapter", "note"}
 MAPPING_FILE_STATUS = ("example", "draft", "reviewed")
+# 运行时映射文件（连字符文件名，规则见 docs/hujiao-mapping-plan.md 第 2 节）：{version}-{subject}[-{stage}].json
+RT_VERSION_RE = re.compile(r"^[a-z][a-z0-9]*$")
+RT_FILE_RE = re.compile(r"^([a-z][a-z0-9]*)-([a-z]+)(?:-([a-z]+))?\.json$")
+RT_VERSIONS = ("hujiao", "hukeji", "zhongtu")  # 中华中图版自 2026-12-04 起
+RT_SUBJECTS = ("math", "english", "physics", "chemistry", "geography", "biology")  # 数学自一期；英语映射自 2026-11-28 起；物理映射自 2026-11-30 起；化学映射自 2026-12-02 起；地理映射自 2026-12-04 起，版本含中华中图版；生物映射自 2026-12-05 起
+RT_STAGE_GRADES = {"primary": (1, 5), "junior": (6, 9), "senior": (10, 12)}  # 一期小学；二期初中（2026-11-29 起），grade 6–9；高中映射自 2026-12-01 起，grade 10–12
+RT_HEAD_FIELDS = {"version", "subject", "stage", "label", "status", "source", "contributor", "note", "entries"}
+RT_ENTRY_FIELDS = {"grade", "term", "unit", "chapter", "note"}
+RT_STATUS = ("draft", "reviewed")
+RT_BANNED_WORDS = ("示例", "占位")
+PRIMARY_MATH_ID_RE = re.compile(r"^cnm_p\d+$")
+PRIMARY_ENG_ID_RE = re.compile(r"^cne_p\d+$")
 
 errors = []
 warnings = []
@@ -152,6 +205,19 @@ N_HIS_EDGES = 0
 N_GEO_EDGES = 0
 N_BIO_EDGES = 0
 N_CHEM_EDGES = 0
+
+
+TAIL_REF_RE = re.compile(r"^课标印刷页码 \d+([–、]\d+)*$")
+
+
+def check_tail_ref(it, where, label, err):
+    """2026-11-22 课标待核清尾：page_or_ref 为「待核」或「课标印刷页码 N」，核对过的必须记下 2026-11-22。"""
+    ref = it.get("page_or_ref")
+    if ref != "待核":
+        if not (isinstance(ref, str) and TAIL_REF_RE.match(ref)):
+            err("%s %s课标 page_or_ref 必须是「待核」或「课标印刷页码 N」" % (where, label))
+        if "2026-11-22" not in str(it.get("text_status") or ""):
+            err("%s %s课标 text_status 必须记下 2026-11-22 的核对" % (where, label))
 
 
 def err(msg):
@@ -217,6 +283,15 @@ def is_chemistry_senior_id(tid):
     return str(tid).startswith("cnk_h")
 
 
+def is_senior3_id(tid):
+    """高中历史、地理、生物学（cnh_h / cng_h / cnb_h）。"""
+    return str(tid).startswith(("cnh_h", "cng_h", "cnb_h"))
+
+
+def is_politics_id(tid):
+    return str(tid).startswith("cnz_h")
+
+
 def topic_subject(tid):
     if is_english_id(tid):
         return "english"
@@ -236,6 +311,8 @@ def topic_subject(tid):
         return "biology"
     if is_chemistry_id(tid):
         return "chemistry"
+    if is_politics_id(tid):
+        return "politics"
     if str(tid).startswith("cnm_"):
         return "math"
     return ""
@@ -302,8 +379,8 @@ def check_mapping_files(ids):
         return 0, 0
     n_files = n_entries = 0
     for fn in sorted(os.listdir(MAPPINGS_DIR)):
-        if not fn.endswith(".json"):
-            continue
+        if not fn.endswith(".json") or "-" in fn:
+            continue  # 连字符文件是运行时映射，走 check_runtime_mapping_files
         n_files += 1
         where = "data/mappings/%s" % fn
         data = load(os.path.join(MAPPINGS_DIR, fn))
@@ -352,6 +429,148 @@ def check_mapping_files(ids):
             check_mapping_entry({k: v for k, v in e.items() if k != "topicId"}, ew)
             n_entries += 1
     return n_files, n_entries
+
+
+def _no_dup_pairs(pairs):
+    seen = set()
+    for k, _ in pairs:
+        if k in seen:
+            raise ValueError("重复键 %r" % k)
+        seen.add(k)
+    return dict(pairs)
+
+
+def check_runtime_mapping_files(ids):
+    """data/mappings/<version>-<subject>[-<stage>].json：站点运行时读的映射层。
+    返回 (文件数, 条目数, 覆盖统计 dict)。覆盖率按学科分开计。"""
+    stats = {"denominator": 0, "numerator": 0, "entries": 0, "grade6": 0, "grade6_covered": 0,
+             "en_denominator": 0, "en_numerator": 0, "en_entries": 0, "en_grade6": 0, "en_grade6_covered": 0,
+             "en_file": False}
+    if not os.path.isdir(MAPPINGS_DIR):
+        return 0, 0, stats
+    n_files = n_entries = 0
+    seen_in_files = {}
+    for fn in sorted(os.listdir(MAPPINGS_DIR)):
+        if not fn.endswith(".json") or "-" not in fn:
+            continue
+        n_files += 1
+        where = "data/mappings/%s" % fn
+        m = RT_FILE_RE.match(fn)
+        if not m:
+            err("%s 文件名必须是 {version}-{subject}.json 或 {version}-{subject}-{stage}.json" % where)
+            continue
+        f_version, f_subject, f_stage = m.group(1), m.group(2), m.group(3) or "primary"
+        try:
+            with open(os.path.join(MAPPINGS_DIR, fn), encoding="utf-8") as f:
+                raw = f.read()
+            if raw.startswith("\ufeff"):
+                err("%s 不能带 BOM" % where)
+                raw = raw.lstrip("\ufeff")
+            data = json.loads(raw, object_pairs_hook=_no_dup_pairs)
+        except ValueError as e:
+            err("%s 无法解析或有重复键：%s" % (where, e))
+            continue
+        if not isinstance(data, dict):
+            err("%s 顶层必须是对象" % where)
+            continue
+        for k in data:
+            if k not in RT_HEAD_FIELDS:
+                err("%s 有未知顶层字段 %s" % (where, k))
+        version = data.get("version")
+        subject = data.get("subject")
+        stage = data.get("stage")
+        if not (isinstance(version, str) and RT_VERSION_RE.match(version)) or version not in RT_VERSIONS:
+            err("%s version 不合法：%r（一期只有 %s；小写字母数字，不含下划线与学科）" % (where, version, "、".join(RT_VERSIONS)))
+        elif version != f_version:
+            err("%s 文件名的 version（%s）与文件头（%s）不一致" % (where, f_version, version))
+        if subject not in RT_SUBJECTS:
+            err("%s subject 必须是 %s（现为 %r）" % (where, " / ".join(RT_SUBJECTS), subject))
+        elif subject != f_subject:
+            err("%s 文件名的 subject（%s）与文件头（%s）不一致" % (where, f_subject, subject))
+        if stage not in RT_STAGE_GRADES:
+            err("%s stage 必须是 %s（现为 %r）" % (where, " / ".join(RT_STAGE_GRADES), stage))
+        elif stage != f_stage:
+            err("%s 文件名的 stage（%s，无后缀即 primary）与文件头（%s）不一致" % (where, f_stage, stage))
+        src = data.get("source")
+        if not (nonempty_str(src) and len(src) <= 2000):
+            err("%s source 必须是 1–2000 字的非空字符串" % where)
+        ctr = data.get("contributor")
+        if not (nonempty_str(ctr) and len(ctr) <= 40):
+            err("%s contributor 必须是 1–40 字的非空字符串" % where)
+        for k in ("label", "note"):
+            if k in data and not nonempty_str(data[k]):
+                err("%s %s 若出现必须是非空字符串" % (where, k))
+        status = data.get("status", "draft")
+        if status not in RT_STATUS:
+            err("%s status 必须是 %s" % (where, " / ".join(RT_STATUS)))
+        for k in ("label", "note", "source", "contributor"):
+            if isinstance(data.get(k), str) and any(w in data[k] for w in RT_BANNED_WORDS):
+                err("%s %s 里不能出现%s" % (where, k, "、".join("「%s」" % w for w in RT_BANNED_WORDS)))
+        entries = data.get("entries")
+        if not isinstance(entries, dict):
+            err("%s entries 必须是对象（键为 topicId，可为空）" % where)
+            continue
+        if status == "reviewed" and not entries:
+            err("%s status 为 reviewed 时 entries 至少一条" % where)
+        lo, hi = RT_STAGE_GRADES.get(stage, (1, 5))
+        for tid, e in entries.items():
+            ew = "%s entries.%s" % (where, tid)
+            t = ids.get(tid)
+            if t is None:
+                err("%s topicId 不存在" % ew)
+            elif t.get("external") or topic_subject(tid) != subject:
+                err("%s 只能对照%s正式知识点" % (ew, subject))
+            elif subject == "math" and stage == "primary" and not PRIMARY_MATH_ID_RE.match(tid):
+                err("%s 小学映射只能含 cnm_p 开头的知识点" % ew)
+            elif subject == "english" and stage == "primary" and not PRIMARY_ENG_ID_RE.match(tid):
+                err("%s 小学映射只能含 cne_p 开头的知识点" % ew)
+            if tid in seen_in_files and seen_in_files[tid] != fn:
+                err("%s 已出现在 %s，同一知识点不能跨文件重复" % (ew, seen_in_files[tid]))
+            seen_in_files.setdefault(tid, fn)
+            if not isinstance(e, dict):
+                err("%s 必须是对象" % ew)
+                continue
+            for k in e:
+                if k not in RT_ENTRY_FIELDS:
+                    err("%s 有未知字段 %s（允许：%s）" % (ew, k, "、".join(sorted(RT_ENTRY_FIELDS))))
+            g, term = e.get("grade"), e.get("term")
+            if not (type(g) is int and lo <= g <= hi):
+                err("%s grade 必须是 %d–%d 的整数（%s）" % (ew, lo, hi, stage))
+            if not (type(term) is int and term in (1, 2)):
+                err("%s term 必须是整数 1 或 2" % ew)
+            if not nonempty_str(e.get("unit")):
+                err("%s unit 必须是非空字符串" % ew)
+            for k in ("chapter", "note"):
+                if k in e and not nonempty_str(e[k]):
+                    err("%s %s 若出现必须是非空字符串" % (ew, k))
+            for k in ("unit", "chapter", "note"):
+                if isinstance(e.get(k), str) and any(w in e[k] for w in RT_BANNED_WORDS):
+                    err("%s %s 里不能出现%s" % (ew, k, "、".join("「%s」" % w for w in RT_BANNED_WORDS)))
+            n_entries += 1
+        if subject == "math" and stage == "primary":
+            denom = [i for i, t in ids.items() if PRIMARY_MATH_ID_RE.match(i) and not t.get("external")]
+            numer = [i for i in denom if i in entries]
+            stats["denominator"] += len(denom)
+            stats["numerator"] += len(numer)
+            stats["entries"] += len(entries)
+            g6 = [i for i in denom if ids[i].get("grade") == 6]
+            stats["grade6"] += len(g6)
+            stats["grade6_covered"] += sum(1 for i in g6 if i in entries)
+            if len(numer) > len(denom) or len(numer) != len(entries):
+                err("%s 条目数 %d 与小学数学正式点命中数 %d 不符（条目指向了非小学数学 id？）" % (where, len(entries), len(numer)))
+        if subject == "english" and stage == "primary":
+            denom = [i for i, t in ids.items() if PRIMARY_ENG_ID_RE.match(i) and not t.get("external")]
+            numer = [i for i in denom if i in entries]
+            stats["en_denominator"] += len(denom)
+            stats["en_numerator"] += len(numer)
+            stats["en_entries"] += len(entries)
+            g6 = [i for i in denom if ids[i].get("grade") == 6]
+            stats["en_grade6"] += len(g6)
+            stats["en_grade6_covered"] += sum(1 for i in g6 if i in entries)
+            stats["en_file"] = True
+            if len(numer) > len(denom) or len(numer) != len(entries):
+                err("%s 条目数 %d 与小学英语正式点命中数 %d 不符（条目指向了非小学英语 id？）" % (where, len(entries), len(numer)))
+    return n_files, n_entries, stats
 
 
 def check_topics(topics):
@@ -439,21 +658,21 @@ def check_topics(topics):
         elif subj == "history":
             if marked != "history":
                 err("%s 历史知识点的 subject 必须是 history" % where)
-            if t.get("domain") not in HIS_DOMAINS:
+            if t.get("domain") not in (HIS_DOMAINS if str(tid).startswith("cnh_h") else HIS_JUNIOR_DOMAINS):
                 err("%s 历史 domain 取值非法：%r" % (where, t.get("domain")))
             if "mathLinks" in t:
                 err("%s 只有物理和科学知识点可以带 mathLinks" % where)
         elif subj == "geography":
             if marked != "geography":
                 err("%s 地理知识点的 subject 必须是 geography" % where)
-            if t.get("domain") not in GEO_DOMAINS:
+            if t.get("domain") not in (GEO_SENIOR_DOMAINS if str(tid).startswith("cng_h") else GEO_JUNIOR_DOMAINS):
                 err("%s 地理 domain 取值非法：%r" % (where, t.get("domain")))
             if "mathLinks" in t:
                 err("%s 只有物理和科学知识点可以带 mathLinks" % where)
         elif subj == "biology":
             if marked != "biology":
                 err("%s 生物知识点的 subject 必须是 biology" % where)
-            if t.get("domain") not in BIO_DOMAINS:
+            if t.get("domain") not in (BIO_SENIOR_DOMAINS if str(tid).startswith("cnb_h") else BIO_JUNIOR_DOMAINS):
                 err("%s 生物 domain 取值非法：%r" % (where, t.get("domain")))
             if "mathLinks" in t:
                 err("%s 只有物理和科学知识点可以带 mathLinks" % where)
@@ -464,6 +683,23 @@ def check_topics(topics):
                 err("%s 化学 domain 取值非法：%r" % (where, t.get("domain")))
             if "mathLinks" in t:
                 err("%s 只有物理和科学知识点可以带 mathLinks" % where)
+        elif subj == "politics":
+            if marked != "politics":
+                err("%s 思想政治知识点的 subject 必须是 politics" % where)
+            if t.get("domain") not in POL_DOMAINS:
+                err("%s 思想政治 domain 取值非法：%r" % (where, t.get("domain")))
+            if "mathLinks" in t:
+                err("%s 只有物理和科学知识点可以带 mathLinks" % where)
+            if t.get("grade") not in POL_HS_BOOK:
+                err("%s 高中思想政治 grade 必须是 10–16（10–13 必修一至四，14–16 选必一至三）" % where)
+            if t.get("semester") != "上":
+                err("%s 高中思想政治 semester 必须是 上" % where)
+            ch = t.get("chapter") or ""
+            pg = t.get("grade")
+            if not POL_HS_CHAPTER_RE.match(ch):
+                err("%s 高中思想政治章节格式不对：%r" % (where, ch))
+            elif pg in POL_HS_BOOK and not ch.startswith(POL_HS_BOOK[pg] + " "):
+                err("%s 高中思想政治册名与 grade 不一致：%r" % (where, ch))
         elif subj == "chinese":
             if marked != "chinese":
                 err("%s 语文知识点的 subject 必须是 chinese" % where)
@@ -493,6 +729,9 @@ def check_topics(topics):
                 err("%s 高中英语 grade 必须是 10–16（10–12 必修三册，13–16 选择性必修四册）" % where)
         elif subj == "physics" and is_physics_senior_id(tid):
             pass
+        elif subj == "politics" and is_politics_id(tid):
+            if g not in POL_HS_BOOK:
+                err("%s 高中思想政治 grade 必须是 10–16（10–13 必修一至四，14–16 选必一至三）" % where)
         elif g not in GRADES:
             err("%s grade 必须是 1–14 的整数（10、11 为必修两册，12–14 为选择性必修三册）" % where)
         if subj == "science" and g not in (1, 2, 3, 4, 5, 6):
@@ -502,12 +741,17 @@ def check_topics(topics):
                 err("%s 小学道德与法治 grade 必须是 1–6" % where)
             elif str(tid).startswith("cnd_j") and g not in (7, 8, 9):
                 err("%s 初中道德与法治 grade 必须是 7–9" % where)
-        if subj == "history" and g not in (7, 8, 9):
+        if subj == "history" and not str(tid).startswith("cnh_h") and g not in (7, 8, 9):
             err("%s 初中历史 grade 必须是 7–9" % where)
-        if subj == "geography" and g not in (7, 8):
+        if subj == "geography" and not str(tid).startswith("cng_h") and g not in (7, 8):
             err("%s 初中地理 grade 必须是 7 或 8" % where)
-        if subj == "biology" and g not in (7, 8):
+        if subj == "biology" and not str(tid).startswith("cnb_h") and g not in (7, 8):
             err("%s 初中生物 grade 必须是 7 或 8" % where)
+        if is_senior3_id(tid):
+            if g not in (10, 11, 12, 13, 14):
+                err("%s 高中%s grade 必须是 10–14（10、11 是必修两册；12、13、14 是选择性必修三册）" % (where, SENIOR3_LABEL.get(subj, "")))
+            if t.get("semester") != "上":
+                err("%s 高中%s semester 必须是 上" % (where, SENIOR3_LABEL.get(subj, "")))
         if subj == "chemistry":
             if str(tid).startswith("cnk_j"):
                 if g != 9:
@@ -518,10 +762,24 @@ def check_topics(topics):
             else:
                 err("%s 化学 id 必须是 cnk_j 或 cnk_h" % where)
         if subj == "chinese":
-            if str(tid).startswith("cnc_p") and g not in (1, 2, 3, 4, 5, 6):
-                err("%s 小学语文 grade 必须是 1–6" % where)
-            elif str(tid).startswith("cnc_j") and g not in (7, 8, 9):
-                err("%s 初中语文 grade 必须是 7–9" % where)
+            if str(tid).startswith("cnc_p"):
+                if g not in (1, 2, 3, 4, 5, 6):
+                    err("%s 小学语文 grade 必须是 1–6" % where)
+            elif str(tid).startswith("cnc_j"):
+                if g not in (7, 8, 9):
+                    err("%s 初中语文 grade 必须是 7–9" % where)
+            elif str(tid).startswith("cnc_h"):
+                if g not in (10, 11, 12, 13, 14):
+                    err("%s 高中语文 grade 必须是 10–14（必修上、下与选必上、中、下）" % where)
+                if t.get("semester") != "上":
+                    err("%s 高中语文 semester 必须是 上" % where)
+                ch = t.get("chapter") or ""
+                if not ZH_HS_CHAPTER_RE.match(ch):
+                    err("%s 高中语文章节格式不对：%r" % (where, ch))
+                elif g in ZH_HS_BOOK and not ch.startswith(ZH_HS_BOOK[g] + " "):
+                    err("%s 高中语文册名与 grade 不一致：%r" % (where, ch))
+            else:
+                err("%s 语文 id 必须是 cnc_p、cnc_j 或 cnc_h" % where)
         if subj == "english":
             if str(tid).startswith("cne_p") and g not in (3, 4, 5, 6):
                 err("%s 小学英语 grade 必须是 3–6" % where)
@@ -549,7 +807,7 @@ def check_topics(topics):
             err("%s diagnostic_question 必须含非空 question 与 answer" % where)
         if "root_reason" in t and not nonempty_str(t["root_reason"]):
             err("%s root_reason 为空" % where)
-        if subj in ("english", "chinese", "science", "morality", "history", "geography", "biology", "chemistry") and isinstance(t.get("diagnostic_question"), dict):
+        if subj in ("english", "chinese", "science", "morality", "history", "geography", "biology", "chemistry", "politics") and isinstance(t.get("diagnostic_question"), dict):
             problem = english_prompt_problem(t["diagnostic_question"].get("question"))
             if problem:
                 err("%s 诊断题%s" % (where, problem))
@@ -593,7 +851,9 @@ def check_deps(deps, ids):
             n_soft += 1
         sa, sb = topic_subject(a), topic_subject(b)
         if sa and sb and sa != sb:
-            err("%s 跨学科边：%s -> %s" % (where, a, b))
+            # 高中思想政治没有初中同科点，只允许连回初中道德与法治。
+            if not (sa == "politics" and sb == "morality" and str(b).startswith("cnd_")):
+                err("%s 跨学科边：%s -> %s" % (where, a, b))
         if sa == "physics":
             N_PHY_EDGES += 1
         if sa == "history":
@@ -707,9 +967,10 @@ def report(ids, prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft):
     geo_core = [t for t in core if is_geography_id(t.get("id"))]
     bio_core = [t for t in core if is_biology_id(t.get("id"))]
     chem_core = [t for t in core if is_chemistry_id(t.get("id"))]
+    pol_core = [t for t in core if is_politics_id(t.get("id"))]
     print("知识点总数：%d（正式 %d，小学外部 %d）" % (len(ids), len(core), len(ext)))
-    print("其中数学 %d，语文 %d，英语 %d，物理 %d，科学 %d，道德与法治 %d，历史 %d，地理 %d，生物 %d，化学 %d" % (
-        len(math_core), len(zh_core), len(en_core), len(phy_core), len(sci_core), len(mor_core), len(his_core), len(geo_core), len(bio_core), len(chem_core)))
+    print("其中数学 %d，语文 %d，英语 %d，物理 %d，科学 %d，道德与法治 %d，历史 %d，地理 %d，生物 %d，化学 %d，思想政治 %d" % (
+        len(math_core), len(zh_core), len(en_core), len(phy_core), len(sci_core), len(mor_core), len(his_core), len(geo_core), len(bio_core), len(chem_core), len(pol_core)))
     print("\n按 domain（数学正式知识点）：")
     for k, v in sorted(Counter(t["domain"] for t in math_core).items(), key=lambda x: -x[1]):
         print("  %-8s %d" % (k, v))
@@ -717,9 +978,11 @@ def report(ids, prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft):
     zh = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九"}
 
     def vol_label(t):
+        if is_chinese_id(t.get("id")) and isinstance(t.get("grade"), int) and t["grade"] >= 10:
+            return ZH_HS_BOOK.get(t["grade"], str(t["grade"]))
         if is_physics_senior_id(t.get("id")):
             return {10: "物必一", 11: "物必二", 12: "物必三", 13: "物选必一", 14: "物选必二", 15: "物选必三"}.get(t["grade"], str(t["grade"]))
-        if is_chemistry_senior_id(t.get("id")):
+        if is_chemistry_senior_id(t.get("id")) or is_senior3_id(t.get("id")):
             return {10: "必修一", 11: "必修二", 12: "选必一", 13: "选必二", 14: "选必三"}.get(t["grade"], str(t["grade"]))
         if is_english_id(t.get("id")) and isinstance(t.get("grade"), int) and t["grade"] >= 10:
             return {10: "必修一", 11: "必修二", 12: "必修三", 13: "选必一", 14: "选必二", 15: "选必三", 16: "选必四"}.get(t["grade"], str(t["grade"]))
@@ -754,7 +1017,8 @@ def report(ids, prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft):
         print("语文按册：")
         zc = Counter(vol_label(t) for t in zh_core)
         for k in ["一上", "一下", "二上", "二下", "三上", "三下", "四上", "四下", "五上", "五下", "六上", "六下",
-                  "七上", "七下", "八上", "八下", "九上", "九下"]:
+                  "七上", "七下", "八上", "八下", "九上", "九下",
+                  "必修上", "必修下", "选必上", "选必中", "选必下"]:
             print("  %-8s %d" % (k, zc.get(k, 0)))
     if sci_core:
         print("\n科学按 domain：")
@@ -778,7 +1042,7 @@ def report(ids, prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft):
             print("  %-8s %d" % (k, v))
         print("历史按册：")
         hc = Counter(vol_label(t) for t in his_core)
-        for k in ["七上", "七下", "八上", "八下", "九上", "九下"]:
+        for k in ["七上", "七下", "八上", "八下", "九上", "九下", "必修一", "必修二", "选必一", "选必二", "选必三"]:
             print("  %-8s %d" % (k, hc.get(k, 0)))
         print("历史先修边 %d 条" % N_HIS_EDGES)
     if geo_core:
@@ -787,7 +1051,7 @@ def report(ids, prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft):
             print("  %-8s %d" % (k, v))
         print("地理按册：")
         gc = Counter(vol_label(t) for t in geo_core)
-        for k in ["七上", "七下", "八上", "八下"]:
+        for k in ["七上", "七下", "八上", "八下", "必修一", "必修二", "选必一", "选必二", "选必三"]:
             print("  %-8s %d" % (k, gc.get(k, 0)))
         print("地理先修边 %d 条" % N_GEO_EDGES)
     if bio_core:
@@ -796,7 +1060,7 @@ def report(ids, prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft):
             print("  %-8s %d" % (k, v))
         print("生物按册：")
         bc = Counter(vol_label(t) for t in bio_core)
-        for k in ["七上", "七下", "八上", "八下"]:
+        for k in ["七上", "七下", "八上", "八下", "必修一", "必修二", "选必一", "选必二", "选必三"]:
             print("  %-8s %d" % (k, bc.get(k, 0)))
         print("生物先修边 %d 条" % N_BIO_EDGES)
     if chem_core:
@@ -809,6 +1073,15 @@ def report(ids, prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft):
             if cc.get(k, 0) or k in ("九上", "九下", "必修一", "必修二", "选必一", "选必二", "选必三"):
                 print("  %-8s %d" % (k, cc.get(k, 0)))
         print("化学先修边 %d 条" % N_CHEM_EDGES)
+    if pol_core:
+        print("\n思想政治按 domain：")
+        for k, v in sorted(Counter(t["domain"] for t in pol_core).items(), key=lambda x: -x[1]):
+            print("  %-8s %d" % (k, v))
+        print("思想政治按册：")
+        polc = Counter(POL_HS_BOOK.get(t.get("grade"), str(t.get("grade"))) for t in pol_core)
+        for k in ("必修一", "必修二", "必修三", "必修四", "选必一", "选必二", "选必三"):
+            print("  %-8s %d" % (k, polc.get(k, 0)))
+        print("思想政治先修边 %d 条" % sum(len(prereqs.get(t["id"], [])) for t in pol_core))
     if en_core:
         print("\n英语按 domain：")
         for k, v in sorted(Counter(t["domain"] for t in en_core).items(), key=lambda x: -x[1]):
@@ -867,6 +1140,7 @@ def check_standards_file(std):
     saw_physics = False
     saw_physics_senior = False
     saw_chinese = False
+    saw_chinese_senior = False
     saw_science = False
     saw_morality = False
     saw_history = False
@@ -874,6 +1148,8 @@ def check_standards_file(std):
     saw_biology = False
     saw_chemistry = False
     saw_chemistry_senior = False
+    saw_politics = False
+    saw_senior3 = set()
     for i, it in enumerate(items):
         where = "standards.items[%d]" % i
         if not isinstance(it, dict):
@@ -892,6 +1168,7 @@ def check_standards_file(std):
         em = EN_STD_ID_RE.match(sid)
         ehm = EN_HS_STD_ID_RE.match(sid)
         zm = ZH_STD_ID_RE.match(sid)
+        zhm = ZH_HS_STD_ID_RE.match(sid)
         scm = SCI_STD_ID_RE.match(sid)
         mrm = MOR_STD_ID_RE.match(sid)
         hism = HIS_STD_ID_RE.match(sid)
@@ -899,9 +1176,29 @@ def check_standards_file(std):
         biom = BIO_STD_ID_RE.match(sid)
         chemm = CHEM_STD_ID_RE.match(sid)
         chemmhs = CHEM_HS_STD_ID_RE.match(sid)
+        sr3 = next(((subj3, rx.match(sid)) for subj3, rx in SENIOR3_STD_RE.items() if rx.match(sid)), None)
+        polm = POL_HS_STD_ID_RE.match(sid)
         pm = PHY_STD_ID_RE.match(sid)
         phm = PHY_HS_STD_ID_RE.match(sid)
-        if phm:
+        if sr3:
+            subj3, m3 = sr3
+            saw_senior3.add(subj3)
+            book, num = m3.group(1), int(m3.group(2))
+            if it.get("domain") not in SENIOR3_DOMAINS[subj3]:
+                err("%s 高中%s课标 domain 取值非法：%r" % (where, SENIOR3_LABEL[subj3], it.get("domain")))
+            key = ("senior3", subj3, book)
+            if num != last.get(key, 0) + 1:
+                err("%s 编号在册内不连续（上一条为 %02d）" % (where, last.get(key, 0)))
+            last[key] = num
+            if it.get("verbatim") is not False:
+                err("%s 高中%s课标必须显式标 verbatim:false（原文未逐页核对）" % (where, SENIOR3_LABEL[subj3]))
+            ref = it.get("page_or_ref")
+            if ref != "待核":
+                if not (isinstance(ref, str) and re.match(r"^课标印刷页码 \d+(–\d+)?$", ref)):
+                    err("%s 高中%s课标 page_or_ref 必须是「待核」或「课标印刷页码 N」（跨页写 N–M）" % (where, SENIOR3_LABEL[subj3]))
+                if "2026-11-21" not in str(it.get("text_status") or ""):
+                    err("%s 高中%s课标 text_status 必须记下 2026-11-21 的核对" % (where, SENIOR3_LABEL[subj3]))
+        elif phm:
             saw_physics_senior = True
             kind, vol, sec, num = phm.group(1), phm.group(2), phm.group(3), int(phm.group(4))
             if it.get("domain") not in PHY_HS_STD_DOMAINS:
@@ -919,8 +1216,12 @@ def check_standards_file(std):
             last[key] = num
             if it.get("verbatim") is not False:
                 err("%s 高中物理课标条目必须显式标 verbatim:false（出版社 PDF 文字层，未与纸本逐字核对）" % where)
-            if it.get("page_or_ref") != "待核":
-                err("%s 高中物理课标 page_or_ref 必须是「待核」，不能编页码" % where)
+            ref = it.get("page_or_ref")
+            if ref != "待核":
+                if not (isinstance(ref, str) and re.match(r"^课标印刷页码 \d+$", ref)):
+                    err("%s 高中物理课标 page_or_ref 必须是「待核」或「课标印刷页码 N」" % where)
+                if "2026-11-21" not in str(it.get("text_status") or ""):
+                    err("%s 高中物理课标 text_status 必须记下 2026-11-21 的核对" % where)
         elif pm:
             saw_physics = True
             if it.get("domain") != PHY_STD_TOPS[pm.group(1)]:
@@ -974,8 +1275,8 @@ def check_standards_file(std):
             if ref != "待核":
                 if not (isinstance(ref, str) and ref.startswith("人教社电子书印刷页") and "转述" in ref):
                     err("%s 英语课标 page_or_ref 必须标明人教社电子书印刷页，并写明是转述" % where)
-                if "2026-11-06" not in str(it.get("text_status") or ""):
-                    err("%s 英语课标 text_status 必须记下 2026-11-06 的核对" % where)
+                if not any(d in str(it.get("text_status") or "") for d in ("2026-11-06", "2026-11-22")):
+                    err("%s 英语课标 text_status 必须记下 2026-11-06 或 2026-11-22 的核对" % where)
         elif ehm:
             saw_english = True
             band, code, num = ehm.group(1), ehm.group(2), int(ehm.group(3))
@@ -991,8 +1292,8 @@ def check_standards_file(std):
             if ref != "待核":
                 if not (isinstance(ref, str) and ref.startswith("人教社转载 PDF 印刷页") and "转述" in ref):
                     err("%s 高中英语课标 page_or_ref 必须标明人教社转载 PDF 印刷页，并写明是转述" % where)
-                if "2026-11-06" not in str(it.get("text_status") or ""):
-                    err("%s 高中英语课标 text_status 必须记下 2026-11-06 的核对" % where)
+                if not any(d in str(it.get("text_status") or "") for d in ("2026-11-06", "2026-11-22")):
+                    err("%s 高中英语课标 text_status 必须记下 2026-11-06 或 2026-11-22 的核对" % where)
         elif scm:
             saw_science = True
             level, code, num = scm.group(1), scm.group(2), int(scm.group(3))
@@ -1004,8 +1305,7 @@ def check_standards_file(std):
             last[key] = num
             if it.get("verbatim") is not False:
                 err("%s 科学课标必须显式标 verbatim:false（原文未逐页核对）" % where)
-            if it.get("page_or_ref") != "待核":
-                err("%s 科学课标 page_or_ref 必须是「待核」，不能编页码" % where)
+            check_tail_ref(it, where, "科学", err)
         elif zm:
             saw_chinese = True
             level, code, num = zm.group(1), zm.group(2), int(zm.group(3))
@@ -1026,6 +1326,18 @@ def check_standards_file(std):
                     err("%s 语文课标 text_status 必须记下 2026-11-06 的核对" % where)
             elif ref != "待核":
                 err("%s 语文课标 page_or_ref 必须是「待核」，不能编页码" % where)
+        elif zhm:
+            saw_chinese_senior = True
+            book, num = zhm.group(1), int(zhm.group(2))
+            if it.get("domain") not in ZH_DOMAINS:
+                err("%s 高中语文课标 domain 取值非法：%r" % (where, it.get("domain")))
+            key = ("ccs-hs", book)
+            if num != last.get(key, 0) + 1:
+                err("%s 编号在册内不连续（上一条为 %02d）" % (where, last.get(key, 0)))
+            last[key] = num
+            if it.get("verbatim") is not False:
+                err("%s 高中语文课标必须显式标 verbatim:false（原文未逐页核对）" % where)
+            check_tail_ref(it, where, "高中语文", err)
         elif mrm:
             saw_morality = True
             if mrm.group(1):
@@ -1043,8 +1355,7 @@ def check_standards_file(std):
             last[key] = num
             if it.get("verbatim") is not False:
                 err("%s 道德与法治课标必须显式标 verbatim:false（原文未逐页核对）" % where)
-            if it.get("page_or_ref") != "待核":
-                err("%s 道德与法治课标 page_or_ref 必须是「待核」，不能编页码" % where)
+            check_tail_ref(it, where, "道德与法治", err)
         elif hism:
             saw_history = True
             code, num = hism.group(1), int(hism.group(2))
@@ -1056,8 +1367,7 @@ def check_standards_file(std):
             last[key] = num
             if it.get("verbatim") is not False:
                 err("%s 历史课标必须显式标 verbatim:false（原文未逐页核对）" % where)
-            if it.get("page_or_ref") != "待核":
-                err("%s 历史课标 page_or_ref 必须是「待核」，不能编页码" % where)
+            check_tail_ref(it, where, "历史", err)
         elif geom:
             saw_geography = True
             code, num = geom.group(1), int(geom.group(2))
@@ -1069,8 +1379,7 @@ def check_standards_file(std):
             last[key] = num
             if it.get("verbatim") is not False:
                 err("%s 地理课标必须显式标 verbatim:false（原文未逐页核对）" % where)
-            if it.get("page_or_ref") != "待核":
-                err("%s 地理课标 page_or_ref 必须是「待核」，不能编页码" % where)
+            check_tail_ref(it, where, "地理", err)
         elif biom:
             saw_biology = True
             code, num = biom.group(1), int(biom.group(2))
@@ -1082,8 +1391,7 @@ def check_standards_file(std):
             last[key] = num
             if it.get("verbatim") is not False:
                 err("%s 生物课标必须显式标 verbatim:false（原文未逐页核对）" % where)
-            if it.get("page_or_ref") != "待核":
-                err("%s 生物课标 page_or_ref 必须是「待核」，不能编页码" % where)
+            check_tail_ref(it, where, "生物", err)
         elif chemm:
             saw_chemistry = True
             code, num = chemm.group(1), int(chemm.group(2))
@@ -1095,8 +1403,7 @@ def check_standards_file(std):
             last[key] = num
             if it.get("verbatim") is not False:
                 err("%s 化学课标必须显式标 verbatim:false（原文未逐页核对）" % where)
-            if it.get("page_or_ref") != "待核":
-                err("%s 化学课标 page_or_ref 必须是「待核」，不能编页码" % where)
+            check_tail_ref(it, where, "化学", err)
         elif chemmhs:
             saw_chemistry_senior = True
             book, code, num = chemmhs.group(1), chemmhs.group(2), int(chemmhs.group(3))
@@ -1120,8 +1427,25 @@ def check_standards_file(std):
                 or "以此为准" in ref
             ):
                 err("%s 高中化学课标 page_or_ref 必须以「2017年版印刷第」开头，并含「PDF第」和「转述」，不得为「待核」或编造其他版本名" % where)
+        elif polm:
+            saw_politics = True
+            book, num = polm.group(1), int(polm.group(2))
+            if it.get("domain") not in POL_DOMAINS:
+                err("%s 高中思想政治课标 domain 取值非法：%r" % (where, it.get("domain")))
+            key = ("czs-hs", book)
+            if num != last.get(key, 0) + 1:
+                err("%s 编号在册内不连续（上一条为 %02d）" % (where, last.get(key, 0)))
+            last[key] = num
+            if it.get("verbatim") is not False:
+                err("%s 高中思想政治课标必须显式标 verbatim:false（对照课标 PDF 后仍是内容要求的转述）" % where)
+            ref = it.get("page_or_ref")
+            if ref != "待核":
+                if not (isinstance(ref, str) and re.match(r"^课标印刷页码 \d+(–\d+)?$", ref)):
+                    err("%s 高中思想政治课标 page_or_ref 必须是「待核」或「课标印刷页码 N」（跨页写 N–M）" % where)
+                if "2026-11-22" not in str(it.get("text_status") or ""):
+                    err("%s 高中思想政治课标 text_status 必须记下 2026-11-22 的核对" % where)
         else:
-            err("%s id 格式不合法（应为 cms-2022:<学段>.<NA|GG|SP|IP>.<NN>、cms-2017:H.<PRE|FUN|GA|PS|MI>.<NN>、ces-2022:<1|2|3>.<PH|VO|GR|FU|RW>.<NN> 、ces-2017:H.<B|S>.<PH|VO|GR|FU|RW>.<NN> 、ccs-2022:<1|2|3|4>.<PY|SZ|CY|JZ|YD|GS|XZ|WY|MZ>.<NN> 、css-2022:<1|2|3>.<WZ|SM|DQ|JG>.<NN> 、cds-2022:<1|2|3>.<LS|XX|JT|SH|GM|ZR>.<NN> 或 cds-2022:4.<JK|FZ|WH|GY|GQ>.<NN> 、chs-2022:<CA|CN|CM|WA|WN|WM>.<NN> 、cgs-2022:<EM|WG|CG>.<NN> 、cbs-2022:<BS|BD|BE|BP|BH|BG|BX>.<NN> 、cks-2022:<SQ|SP|SC|SR|SS>.<NN> 、cks-hs-2017:<B1|B2|S1|S2|S3>.<EX|IN|ST|OR|SO|TH|DR|AQ|EL|AT|MO|CR|OS|HY|BM|PM>.<NN> 、cps-2022:<1-5>.<二级>.<序号> 或 cps-hs-2017:<B|S><1-3>.<1-4|X>.<序号>）" % where)
+            err("%s id 格式不合法（应为 cms-2022:<学段>.<NA|GG|SP|IP>.<NN>、cms-2017:H.<PRE|FUN|GA|PS|MI>.<NN>、ces-2022:<1|2|3>.<PH|VO|GR|FU|RW>.<NN> 、ces-2017:H.<B|S>.<PH|VO|GR|FU|RW>.<NN> 、ccs-2022:<1|2|3|4>.<PY|SZ|CY|JZ|YD|GS|XZ|WY|MZ>.<NN> 、css-2022:<1|2|3>.<WZ|SM|DQ|JG>.<NN> 、cds-2022:<1|2|3>.<LS|XX|JT|SH|GM|ZR>.<NN> 或 cds-2022:4.<JK|FZ|WH|GY|GQ>.<NN> 、chs-2022:<CA|CN|CM|WA|WN|WM>.<NN> 、cgs-2022:<EM|WG|CG>.<NN> 、cbs-2022:<BS|BD|BE|BP|BH|BG|BX>.<NN> 、chs-hs-2017/cgs-hs-2017/cbs-hs-2017:<B1|B2|S1|S2|S3>.<NN> 、cks-2022:<SQ|SP|SC|SR|SS>.<NN> 、cks-hs-2017:<B1|B2|S1|S2|S3>.<EX|IN|ST|OR|SO|TH|DR|AQ|EL|AT|MO|CR|OS|HY|BM|PM>.<NN> 、cps-2022:<1-5>.<二级>.<序号> 或 cps-hs-2017:<B|S><1-3>.<1-4|X>.<序号> 、czs-hs-2017:<B1|B2|B3|B4|S1|S2|S3>.<NN>）" % where)
         for f in ("domain", "section", "text"):
             if not nonempty_str(it.get(f)):
                 err("%s 字段 %s 缺失或为空" % (where, f))
@@ -1195,6 +1519,20 @@ def check_standards_file(std):
                 err("chinese.year 必须是整数")
             elif zh.get("year") != 2022:
                 err("chinese.year 必须是 2022")
+    if saw_chinese_senior:
+        zhs = std.get("chinese_senior")
+        if not isinstance(zhs, dict):
+            err("有高中语文课标条目，但缺少 chinese_senior 对象")
+        else:
+            for f in ("title", "issuer", "stage", "note"):
+                if not nonempty_str(zhs.get(f)):
+                    err("chinese_senior.%s 缺失或为空" % f)
+            if zhs.get("title") != "普通高中语文课程标准（2017年版）":
+                err("chinese_senior.title 必须是「普通高中语文课程标准（2017年版）」")
+            if "2022" in str(zhs.get("title") or ""):
+                err("chinese_senior.title 不能写成 2022 年版义务教育课标")
+            if zhs.get("year") != 2017:
+                err("chinese_senior.year 必须是 2017")
     if saw_morality:
         mo = std.get("morality")
         if not isinstance(mo, dict):
@@ -1255,6 +1593,30 @@ def check_standards_file(std):
                 err("chemistry.title 必须是「义务教育化学课程标准（2022年版）」")
             if ch.get("year") != 2022:
                 err("chemistry.year 必须是 2022")
+    for subj3 in sorted(saw_senior3):
+        obj = std.get(SENIOR3_STD_OBJ[subj3])
+        if not isinstance(obj, dict):
+            err("有高中%s课标条目，但缺少 %s 对象" % (SENIOR3_LABEL[subj3], SENIOR3_STD_OBJ[subj3]))
+        else:
+            for f in ("title", "issuer", "stage", "note", "textbook"):
+                if not nonempty_str(obj.get(f)):
+                    err("%s.%s 缺失或为空" % (SENIOR3_STD_OBJ[subj3], f))
+            if obj.get("title") != SENIOR3_STD_TITLE[subj3]:
+                err("%s.title 必须是「%s」" % (SENIOR3_STD_OBJ[subj3], SENIOR3_STD_TITLE[subj3]))
+            if obj.get("year") != 2017:
+                err("%s.year 必须是 2017" % SENIOR3_STD_OBJ[subj3])
+    if saw_politics:
+        obj = std.get("politics_senior")
+        if not isinstance(obj, dict):
+            err("有高中思想政治课标条目，但缺少 politics_senior 对象")
+        else:
+            for f in ("title", "issuer", "stage", "note", "textbook"):
+                if not nonempty_str(obj.get(f)):
+                    err("politics_senior.%s 缺失或为空" % f)
+            if obj.get("title") != "普通高中思想政治课程标准（2017年版2020年修订）":
+                err("politics_senior.title 必须是「普通高中思想政治课程标准（2017年版2020年修订）」")
+            if obj.get("year") != 2017:
+                err("politics_senior.year 必须是 2017")
     if saw_chemistry_senior:
         chs = std.get("chemistry_senior")
         if not isinstance(chs, dict):
@@ -1314,6 +1676,15 @@ def check_topic_standards(ids, std_items):
                     err("%s 初中物理只能引用 cps-2022，高中物理只能引用 cps-hs-2017：%s" % (sw, sid))
                 if is_chinese_id(tid) != str(sid).startswith("ccs-"):
                     err("%s 学科与课标条目不一致：%s" % (sw, sid))
+                elif str(tid).startswith("cnc_h") and not str(sid).startswith("ccs-hs-2017:"):
+                    err("%s 高中语文只能引用 ccs-hs-2017：%s" % (sw, sid))
+                elif str(tid).startswith(("cnc_p", "cnc_j")) and str(sid).startswith("ccs-hs-2017:"):
+                    err("%s 小学和初中语文不能引用高中课标：%s" % (sw, sid))
+                if str(tid).startswith("cnc_h"):
+                    if s.get("confidence") != "inferred":
+                        err("%s 高中语文课标引用 confidence 必须是 inferred" % sw)
+                    if "待核" not in str(s.get("note") or ""):
+                        err("%s 高中语文课标引用 note 必须注明待核" % sw)
                 if is_science_id(tid) != str(sid).startswith("css-"):
                     err("%s 学科与课标条目不一致：%s" % (sw, sid))
                 if is_morality_id(tid) != str(sid).startswith("cds-"):
@@ -1324,8 +1695,12 @@ def check_topic_standards(ids, std_items):
                     err("%s 学科与课标条目不一致：%s" % (sw, sid))
                 if is_biology_id(tid) != str(sid).startswith("cbs-"):
                     err("%s 学科与课标条目不一致：%s" % (sw, sid))
+                if is_senior3_id(tid) != ("-hs-2017:" in str(sid) and str(sid)[:3] in ("chs", "cgs", "cbs")):
+                    err("%s 高中历史、地理、生物学只能引用 -hs-2017 课标，初中只能引用 -2022 课标：%s" % (sw, sid))
                 if is_chemistry_id(tid) != str(sid).startswith("cks-"):
                     err("%s 学科与课标条目不一致：%s" % (sw, sid))
+                if is_politics_id(tid) != str(sid).startswith("czs-hs-2017:"):
+                    err("%s 高中思想政治只能引用 czs-hs-2017，其他学科不能引用思想政治课标：%s" % (sw, sid))
                 elif str(tid).startswith("cnk_j") and not str(sid).startswith("cks-2022:"):
                     err("%s 初中化学只能引用 cks-2022：%s" % (sw, sid))
                 elif is_chemistry_senior_id(tid) and not (
@@ -1361,7 +1736,9 @@ def report_standards(ids, std_items, cited, empty_core):
                  "人体生理与健康", "遗传与进化", "生物学与社会·跨学科实践",
                  "科学探究与化学实验", "物质的性质与应用", "物质的组成与结构",
                  "物质的化学变化", "化学与社会·跨学科实践",
-                 "化学科学与实验探究", "常见的无机物及其应用", "物质结构基础与化学反应规律")
+                 "化学科学与实验探究", "常见的无机物及其应用", "物质结构基础与化学反应规律",
+                 "中国特色社会主义", "经济与社会", "政治与法治", "哲学与文化",
+                 "当代国际政治与经济", "法律与生活", "逻辑与思维")
     print("\n课标条目：%d 条（%s）" % (len(std_items), "，".join("%s %d" % (k, c[k]) for k in std_order if c[k])))
     n_ok = len(core) - len(empty_core)
     pct = 100.0 * n_ok / len(core) if core else 0.0
@@ -1398,7 +1775,7 @@ PURE_ARITH_CHOICE_RE = re.compile(
     r"^\d+(?:\.\d+)?(?:\s*[＋+\-－×*÷]\s*\d+(?:\.\d+)?)+ 的得数是哪一个？$"
 )
 CHALLENGE_BARE_CALC_RE = re.compile(r"^计算：.*＝？")
-Q_ID_RE = re.compile(r"^((?:cnm_(?:p|h)?|cne_[pjh]|cnp_h?|cnc_[pj]|cns_p|cnd_[pj]|cnh_j|cng_j|cnb_j|cnk_[jh])\d{3,})_q([1-9]\d*)$")
+Q_ID_RE = re.compile(r"^((?:cnm_(?:p|h)?|cne_[pjh]|cnp_h?|cnc_[pjh]|cns_p|cnd_[pj]|cnh_[jh]|cng_[jh]|cnb_[jh]|cnk_[jh]|cnz_h)\d{3,})_q([1-9]\d*)$")
 NUM_RE = re.compile(r"^-?\d+(?:\.\d+)?(?:/\d+(?:\.\d+)?)?$")
 MIN_QUESTIONS_PER_TOPIC = 3
 MIN_AUTO_SHARE = 0.60
@@ -1459,7 +1836,7 @@ def question_errors(questions, topics_by_id, require_coverage=True):
         for f in ("difficulty", "type", "prompt", "answer", "explanation"):
             if not nonempty_str(q.get(f)):
                 errs.append("%s 字段 %s 缺失或为空（answer 必须是字符串）" % (w, f))
-        if is_english_id(tid) or is_chinese_id(tid) or is_science_id(tid) or is_morality_id(tid) or is_history_id(tid) or is_geography_id(tid) or is_biology_id(tid) or is_chemistry_id(tid):
+        if is_english_id(tid) or is_chinese_id(tid) or is_science_id(tid) or is_morality_id(tid) or is_history_id(tid) or is_geography_id(tid) or is_biology_id(tid) or is_chemistry_id(tid) or is_politics_id(tid):
             problem = english_prompt_problem(q.get("prompt"))
             if problem:
                 errs.append("%s %s" % (w, problem))
@@ -1572,7 +1949,7 @@ def report_questions(stats, topics_by_id):
 
 
 def check_aliases(ids):
-    """data/id-aliases.json：旧 cnm_ext_* 必须映射到仍存在的小学正式知识点。"""
+    """data/id-aliases.json：旧 cnm_ext_* 与已合并/删除的 cns_p* 必须映射到仍存在的小学正式知识点。"""
     if not os.path.exists(ALIASES_PATH):
         err("缺少 data/id-aliases.json（旧 cnm_ext_* 的跳转表）")
         return
@@ -1666,9 +2043,18 @@ def main():
     ids = check_topics(topics)
     check_aliases(ids)
     n_map_files, n_map_entries = check_mapping_files(ids)
+    n_rt_files, n_rt_entries, rt_stats = check_runtime_mapping_files(ids)
     n_topic_maps = sum(1 for t in ids.values() if "mappings" in t)
-    print("教材版本对照（可选）：topic.mappings %d 个知识点；data/mappings %d 个文件、%d 条" % (
-        n_topic_maps, n_map_files, n_map_entries))
+    print("教材版本对照（可选）：topic.mappings %d 个知识点；data/mappings 下划线贡献文件 %d 个、%d 条；运行时映射文件 %d 个、%d 条" % (
+        n_topic_maps, n_map_files, n_map_entries, n_rt_files, n_rt_entries))
+    if n_rt_files:
+        print("沪教版小学数学映射覆盖率：%d/%d（条目 %d；人教六年级点 %d 个，其中已有落点 %d 个）" % (
+            rt_stats["numerator"], rt_stats["denominator"], rt_stats["entries"],
+            rt_stats["grade6"], rt_stats["grade6_covered"]))
+        if rt_stats.get("en_file"):
+            print("沪教版小学英语映射覆盖率：%d/%d（条目 %d；人教六年级点 %d 个，其中已有落点 %d 个）" % (
+                rt_stats["en_numerator"], rt_stats["en_denominator"], rt_stats["en_entries"],
+                rt_stats["en_grade6"], rt_stats["en_grade6_covered"]))
     prereqs, dependents, n_hard, n_soft, n_en_hard, n_en_soft = check_deps(deps, ids)
     qs_for_split = load(QUESTIONS_PATH) if os.path.exists(QUESTIONS_PATH) else None
     check_g2b_yard_split(ids, deps, qs_for_split)

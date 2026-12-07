@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from std_check import apply_check  # noqa: E402
 
 import geo_g7  # noqa: E402,F401
 import geo_g8  # noqa: E402,F401
@@ -44,7 +45,7 @@ def dump(name, data):
 
 
 def is_geo_topic_id(tid):
-    return str(tid).startswith("cng_")
+    return str(tid).startswith("cng_j")
 
 
 def reaches(adj, src, dst, hard_only):
@@ -105,6 +106,7 @@ def build_standards():
             "verbatim": False,
             "text_status": "公开转述，未与《义务教育地理课程标准（2022年版）》逐页核对",
         })
+    apply_check(items)
     return id_of, items
 
 
@@ -167,9 +169,9 @@ def main():
         return 1
 
     base_topics = [t for t in topics if not is_geo_topic_id(t.get("id"))]
-    base_deps = [e for e in deps if not is_geo_topic_id(e.get("topicId")) and not is_geo_topic_id(e.get("prerequisiteId"))]
+    base_deps = [e for e in deps if not is_geo_topic_id(e.get("topicId"))]
     base_questions = [q for q in questions if not is_geo_topic_id(q.get("topicId"))]
-    base_items = [it for it in standards.get("items", []) if not str(it.get("id", "")).startswith("cgs-")]
+    base_items = [it for it in standards.get("items", []) if not str(it.get("id", "")).startswith("cgs-2022")]
 
     id_of_std, new_items = build_standards()
     used_std = {t["std"] for t in TOPICS}
@@ -306,7 +308,7 @@ def main():
         "issuer": "中华人民共和国教育部",
         "year": 2022,
         "stage": "第四学段（7–9年级）",
-        "note": "条目是对地理课标地球与地图、世界地理、中国地理内容要求的公开转述，不是逐页核对的原文。verbatim 为 false，page_or_ref 为「待核」。编号 cgs-2022 是本图谱编的，不是教育部原编号。七上至八下按 2024 审定人教版目录。六三制初中地理只开七、八年级，九年级没有地理课。",
+        "note": "条目是对地理课标地球与地图、世界地理、中国地理内容要求的公开转述，不是逐页核对的原文。verbatim 为 false。2026-11-22 已逐条对照人教社电子书《义务教育地理课程标准（2022年版）》，page_or_ref 为课标印刷页码，12 条按课标原文改写，9 条库存多出课标未点名的内容、留待裁决，仍待核 1 条（CG.11，课标无对应条款）。编号 cgs-2022 是本图谱编的，不是教育部原编号。七上至八下按 2024 审定人教版目录。六三制初中地理只开七、八年级，九年级没有地理课。",
     }
     for k, v in kept_std.items():
         standards_out[k] = v
@@ -337,9 +339,9 @@ def main():
     again_q = load("questions.json")
     again_s = load("cn-curriculum-standards.json")
     again_topics = [t for t in again_t if not is_geo_topic_id(t.get("id"))]
-    again_deps = [e for e in again_d if not is_geo_topic_id(e.get("topicId")) and not is_geo_topic_id(e.get("prerequisiteId"))]
+    again_deps = [e for e in again_d if not is_geo_topic_id(e.get("topicId"))]
     again_qs = [q for q in again_q if not is_geo_topic_id(q.get("topicId"))]
-    again_items = [it for it in again_s.get("items", []) if not str(it.get("id", "")).startswith("cgs-")]
+    again_items = [it for it in again_s.get("items", []) if not str(it.get("id", "")).startswith("cgs-2022")]
     if again_topics != base_topics or again_deps != base_deps or again_qs != base_questions or again_items != base_items:
         print("其他学科数据在写回后发生了变化", file=sys.stderr)
         return 1

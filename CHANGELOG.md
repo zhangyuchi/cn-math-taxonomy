@@ -1,5 +1,154 @@
 # 变更日志
 
+> 自 2026-11-25 仓库拆分起，本文件只记录数据变更。此前的条目包含网站功能历史；网站源码已迁至私有仓维护，其变更不再记入本文件。
+
+## 2026-11-29（小学数学补三册「复习与关联」收尾点）
+
+- 一年级上册、一年级下册、二年级上册此前没有新版收尾单元「复习与关联」的知识点，现各补 1 个全册综合点：cnm_p296「20 以内进位加法综合运用」（一上 第6单元）、cnm_p297「100 以内加、减法综合运用」（一下 第7单元）、cnm_p298「表内乘、除法综合运用」（二上 第6单元），每点 4 道题、各挂 2 条 hard 先修边（连回本册核心单元末端点）。
+- 全库变为 4,234 个知识点、6,671 条先修边（hard 3,586、soft 3,085）、17,104 道题；README 与 package.json 数字已同步。
+
+## 2026-11-29（2024 版教材对齐小修二：初中英语 65 点改挂「旧版课时」）
+
+- 初中英语 65 个原挂「N年级X册 待核」的知识点，经逐点判定（每点 4 道题对照 2024 版新教材目录与修订前目录）确认全部无新版单元可挂：59 个对应修订前某一课、5 个是跨课综合题、1 个（cne_j201 used to）经九上官方目录语法栏核对亦无归宿。
+- 处置（用户拍板单独立类目）：chapter 改挂「N年级X册 旧版课时 <修订前单元名>」，综合题挂「旧版课时 综合复习」；点名、题目、先修边、catalog_status 与 catalog_note 全部不动。
+- 同步更新规格与文档：scripts/enj_pending.py 新增 OLD_LESSON 与 chapter_for 并让 attach_pending 写章节，分类文档由 render_doc 重新生成，tests/test_enj_pending.py 的章节断言改走 chapter_for、CORE_SHA 重算。
+
+## 2026-11-29（2024 版教材对齐小修一：历史单元名、小学数学单元格式与顺序）
+
+- 历史七年级上册第 4 单元标题订正：本库误写「三国两晋南北朝时期：孕育统一和民族交融」，按 2024 版统编教材改为「政权分立与民族交融」（cnh_j016–j021 共 6 点的 chapter）。
+- 小学数学 3 个沪教来源点不再冒充人教编号单元，改册级「综合与实践」格式（与 cnm_p294/295 先例一致）：cnm_p290 一上「20 以内数的加减法」、cnm_p288 一下「数学广场」、cnm_p293 二上「数学广场」。
+- 顺序对齐 2024 版人教目录：一年级上册「数学游戏」（cnm_p015、cnm_p022）移到全册最前；二年级下册「数学连环画」与「复习与关联」前后对调（复习与关联收尾）。
+- 依据：同日完成的 2024 版新教材对齐盘点（46 格对照智慧教育平台官方目录）。知识点、边、题数不变。
+
+## 2026-11-29（网站反馈纠错：cnm_p274_q4 题面）
+
+- 修正 `cnm_p274_q4`（根据直观图猜测积木形状）题面：原题面称从上面看是「田」字形 4 个正方形（2×2，正面只有两列），又称从正面看中间高、两边矮，几何上自相矛盾（网站反馈指出）。俯视图改为 3 列、每列 2 个正方形（共 6 个），正面三列中间高、两边矮成立；选项、答案、解析、verify 不变。全库规模不变。
+
+## 2026-11-29（教科版科学先修边清理，Issue #77）
+
+- 删除小学科学（教科版）35 条无教学关联的 soft 先修边：均为重构时按课序批量连边、在单元边界处把上一单元末课连作下一单元首课先修所致（如「磁铁能吸引什么」←「我们的恐龙公园」、「电和我们的生活」←「凤仙花的一生」），两端内容无依赖关系，保留会误导错题回溯。含 Issue #77 点名的 4 条；同模板的单元内课序边经核主题一致，保留不动。
+- 其中 26 个知识点因此成为单元首课、无任何先修，已逐个补 `root_reason` 说明其为单元起点（只用到生活经验/观察/动手操作）。
+- 全库规模：先修边 6,700 → 6,665（hard 3,580 不变，soft 3,120 → 3,085）。知识点、题数量不变。
+
+## 2026-11-28（沪教版小学英语映射，draft）
+
+- 新增 `data/mappings/hujiao-english.json`（draft）：上海教育出版社五四学制英语，按 2026-11-28 抄录的官方目录落点 46 条。平台上新版只有三年级上、四年级上、五年级上；一、二年级和三下、四下、五下没有单元目录，未新建知识点，也未标 provisional。
+- 六年级不落（五四学制下六年级属初中段）。
+- `scripts/validate.py` 的运行时映射学科加入 english，并按数学的方式统计小学英语覆盖率。知识点、题、先修边数量不变。
+
+## 2026-11-28（高中数学补 advanced 难度题，PR #13 移植合入）
+
+- 高中数学选择性必修第一册第一章（空间向量与立体几何）21 个知识点 `cnm_h144`–`cnm_h164` 各补 1 道 advanced 难度题（`*_q5`，共 21 题，全部带 `verify` 且自动核验通过），贡献者 World-sudo（PR #13）；因原分支基线较早，由维护者移植合入，生成脚本 `scripts/hs_adv1.py` 一并入库。
+- 移植时微调两处：`cnm_h156_q5` 题面锁定法向量取法（可取 (1，1，1)）；`cnm_h159_q5` 题解末句改为「n=2d，说明直线与平面垂直」。
+- 全库规模：题 17,071 → 17,092（数学 3,667 → 3,688）。
+
+## 2026-11-28（Issue #66 题面修正）
+
+- 修正 7 道初中数学题的题面限定条件（答案、verify 不变）：cnm_019_q4 限定底数 -3，cnm_022_q2 补 n 为整数，cnm_025_q1 限定字母 a、b，cnm_027_q4 补 a>0，cnm_030_q1 指明连续奇数等差数列，cnm_034_q2 补 a≠0，cnm_038_q1 补最简整式要求；cnm_025_q1、cnm_030_q1、cnm_038_q1 同步 topics.json 的 diagnostic_question。
+
+## 2026-11-27（小学数学新建 10 个知识点）
+
+- 按沪教版二期映射裁决新建 10 个小学数学知识点 `cnm_p286`–`cnm_p295`：整时、半时；读钟面上的时刻；数墙；组算式；20以内加减法表的整理；长短、高矮的比较；20以内数的顺序；幻方；树状算图与正推逆推；自然数。每点 4 题（共 40 题，全部带 `verify` 且自动核验通过）。
+- 新增先修边 20 条（hard 17，soft 3），含 3 条接入既有点：`cnm_p061`（认识时间）、`cnm_p040`（认识厘米及用厘米量）、`cnm_p153`（因数和倍数）各多一条先修。
+- 沪教版映射由 185 条增至 195 条。
+- 全库规模：知识点 4,221 → 4,231，题 17,031 → 17,071，先修边 6,681 → 6,700（hard 3,580，soft 3,120）。
+
+## 2026-11-26（沪教版映射二期自研；首个数据 Release）
+
+- 沪教版小学数学映射按国家中小学智慧教育平台官方新版目录自研重做：落点由 160 条增至 185 条；三下、四下、五下三册新版尚未上架，其 24 条沿用旧版落点，条目 note 已标注「provisional：旧版依据，待新版上架后复核。」。
+- 发布首个数据 Release v2026.11.26：附件为 data/ 全量数据包（知识点、题库、先修关系、课程标准、版本映射）加 LICENSE。
+- README「仓库结构」一节按拆分后的实际结构重写；统计表小学语文知识点数 493 更正为 494。
+
+## 2026-11-25（仓库拆分；补齐 verify）
+
+- 仓库拆分：网站源码（页面、API、PWA、部署脚本）迁至私有仓，本仓只保留数据与数据工具链（data/、scripts/、数据测试、docs/）。拆分点打 tag pre-split-2026-11-25，拆分前完整状态可经该 tag 取回。
+- 补齐 39 道题的自动验算（verify）表达式，数学一科带验算题目达 3,099 道；仓内校验通过。
+
+## 2026-11-23（每周学习周报，Worker，尚未部署）
+
+- 新增 `api/digest.js`：每周一 00:00 UTC（北京 08:00）cron 触发 `sendWeeklyDigests`，给 `mail_consent = 1` 且未退订的用户发一封服务邮件。内容只来自用户自己同步的数据：第一个孩子的名字、本周新增错题（`ts` 在近 7 天）、待复测数（`api/lib.js` 的 `computeDue`，与前端 `isDue` 同规则，老条目按 `ts` + 1 天）、已毕业总数、本周诊断次数（诊断记录的 `savedAt`）、进行中的期末补漏计划（计划日期 7 天内）。四项全 0 且没有进行中的计划就不发。主题「知识图谱周报：{孩子名}有 N 道错题待复测」，N 为 0 时「知识图谱周报：本周学习小结」；正文 HTML + 纯文本，一个「去错题本复测」按钮，页脚是服务邮件说明和退订链接，不提付费产品。
+- 防重复：`digest_log(user_id, week_key)`，`week_key` 为按 Asia/Shanghai 算的 ISO 周（如 2026-W48），发送前查、发送成功后写；单个用户失败只记日志，不中断整批。`mail.js` 的 `sendMail` 多一个可选的第四参数 `{ html, headers }`，验证码邮件不受影响。
+- 退订：`users.digest_token`（32 位随机十六进制，首次发送时生成）、`users.digest_opt_out`；`GET /digest/unsub?t=…` 置退订并返回中文确认页，token 不能用于登录 / 同步。邮件带 `List-Unsubscribe` 头。
+- 管理端点：`POST /admin/digest/run`，请求头 `X-Admin-Key` 等于 `ADMIN_KEY`（未设置一律 404），`?dry=1` 强制只算不发，返回候选人数、将发送数、跳过原因、每封的打码邮箱与各项计数。
+- `wrangler.toml`：`[triggers] crons = ["0 0 * * 1"]`，`DIGEST_DRY_RUN = "1"`（只有恰好是 `"0"` 才真发，其余一律只算不发、不写发送日志）。`schema.sql` 新增 `digest_log` 与 `users` 两列；已上线的库要先跑一次 `api/migrations/0001_digest.sql`（见 `wrangler.toml` 顶部的上线步骤）。
+- 新增 `tests/test_digest.js`，加入 CI 与 `npm test`。
+
+## 2026-11-23（错题到期复测）
+
+- 错题条目新增可选字段 `stage`（0–3）、`dueAt`（下次到期，毫秒）、`done`（已毕业），缺省按 stage 0、`ts` + 1 天、未毕业处理，老数据无需迁移。复测间隔 `INTERVALS_DAYS = [1, 3, 7, 15]`（`assets/wrongbook.js`；周报用的 `api/lib.js` 将存一份同值）。又答错：回到 stage 0、明天到期、清掉毕业标记；复测通过：stage + 1、按间隔排下一次，stage 3 通过即毕业；未过：stage 不变，明天再测。
+- `assets/wrongbook.js` 新增 `dueList(childId, now)`、`review(childId, qid, passed, now)`，以及首页用的 `dueTotal(now)`。`assets/sync.js` 的 `mergeWrongbook` 对同一 qid 的两份条目，复测进度单独取更靠前的一份（done 优先，其次 stage 高者，其次 dueAt 晚者），ts / count 等沿用原规则，旧副本不再冲掉复测进度。
+- 错题本页顶部新增「今日待复测」区（有到期题才显示）：选择题点选项即判对错，无选项的题先「显示答案」再自评「会了 / 还没会」；每条题目行带复测状态小字，已毕业的留在列表里。
+- 首页：已登录且本机合计有到期题时，三步流程之前显示一条「今日待复测 N 题 → 去复测」；未登录或没有到期题不显示、不占位。
+- 修：诊断演示模式结果页（及开始页、答题页）顶部多出的一行「null」——`childBar()` 在演示模式返回 null，被直接 `append`。
+- Service Worker 缓存版本 v37 → v38（缓存清单里的被改文件本来就在）。新增 `tests/test_wrongbook_review.js`，加入 CI 与 `npm test`；`tests/test_home.js` 补首页卡片用例。
+
+## 2026-11-22（高中思想政治）
+
+- 新增第 11 个学科「思想政治」，仅高中。统编版必修 1《中国特色社会主义》、必修 2《经济与社会》、必修 3《政治与法治》、必修 4《哲学与文化》，选择性必修 1《当代国际政治与经济》、2《法律与生活》、3《逻辑与思维》。编号 `cnz_h001`–`cnz_h153`，153 点，612 题，先修边 252 条（hard 168，soft 84，连到初中道德与法治 10 条）。课标 67 条 `czs-hs-2017:`，对象 `politics_senior`，2026-11-22 对照人教社转载课标 PDF 核对印刷页码，verbatim 仍为 false，无待核。目录说明见 `docs/politics-hs-catalog-20261122.md`。
+- 册次为 grade 10–16。首页学科胶囊和全站学科计数、诊断、知识图谱、错题本、期末补漏、知识点静态页都认这一学科。题库拆分新增 `data/questions/politics.json`。Service Worker 缓存版本 v36 → v37：思想政治题库按需加载，不预缓存。
+- 可复跑：`python3 scripts/pol_hs_build.py`，再 `python3 scripts/split_questions.py`。新增 `tests/test_pol_hs.js`，加入 CI 与 `npm test`。
+
+## 2026-11-22（登录体验：显眼入口、提示条、价值时刻小卡、会话滚动续期）
+
+- 页头账号入口（首页、诊断、档案、错题本、期末补漏）改成实心主色胶囊，字号比导航大一档，旁带小字「登录后换手机不丢」；已登录时胶囊显示邮箱，旁边是同步状态（已同步 · N 分钟前 / 同步中 / 同步未成功）。
+- 首页顶部加一条可关闭的轻提示条（不遮屏），只给未登录用户；关闭或登录后写 `cnmNudge.home`，不再出现。
+- 价值时刻小卡（仅未登录）：诊断结果区、错题本页（有错题时）顶部各一张，关闭分别写 `cnmNudge.diagnose` / `cnmNudge.wrongbook`；已登录不渲染，登录成功后若正显示则立即收起。位置由页面预留 `.cnm-nudge-slot[data-nudge]`，account.js 负责填充。
+- 会话改为滚动 30 天（`api/worker.js`）：authenticate 成功时剩余有效期不足 15 天就把 `expires_at` 顺延为 now+30 天并写库，剩余充足不写库，已过期仍拒绝。响应带 `X-Session-Expires`（CORS 已暴露），account.js 据此更新本机过期时间。`tests/test_api.js` 补续期用例。
+- 两个同意勾选（服务邮件默认勾、营销邮件默认不勾）未改动。Service Worker 缓存版本 v35 → v36。新增 `tests/test_login_ux.js`，加入 CI 与 `npm test`。
+
+## 2026-11-22（首页改版）
+
+- 首屏只讲一件事：主标题「先找到真正没学会的那一步」、「开始诊断」大按钮、演示入口；桌面端右侧放一张图谱示意（点击进演示）。原来罗列各学科覆盖的长段落收进学科胶囊的「展开」。
+- 数字条：知识点 / 先修关系 / 题数 / 学科，全站数字，打开页面时现算（`topics.json`、`dependencies.json` 的条数，题数取 `data/questions/index.json`，学科数取 topics 里的不同学科数），不再按学科分，也不再显示课标条目；首页不再请求 `cn-curriculum-standards.json` 和任何题目文件。
+- 学科入口收成一行胶囊（?subject= 切换，当前学科高亮），首页头部的学科切换行在首页隐藏。往下依次：本机盲区（有记录才显示）、三步、期末补漏计划、按年级进入、错题本，每段一句话。账号登录入口、统计埋点、PWA、页脚链接、SEO 标签均未改动。
+- `tests/test_home.js`、`tests/test_jmor_frontend.js` 随之更新；`scripts/screenshot.js` 的首页统计断言改为全站数字。
+
+## 2026-11-22（题库按学科拆分）
+
+- `data/questions.json`（12.5 MB，16,419 题）按学科拆成 `data/questions/<学科>.json` ×10 和 `index.json`（各科题数），由新增的 `scripts/split_questions.py` 生成并对账（总数、题 id 不丢不重、按知识点归属）。`questions.json` 保留为源数据，各 `*_build.py` 不变。
+- 诊断页、知识图谱只拉当前学科的文件；首页只读 `index.json` 取题数，不再拉任何题目。
+- Service Worker 缓存版本 v34 → v35：安装时预缓存 `index.json` 和 `math.json`，其余学科首次进入时缓存。`deploy-cf.sh` 打包拆分目录；整包 `questions.json` 作为过渡期兼容副本仍随站点发布，但页面和 sw 都不再使用。
+- 新增 `tests/test_questions_split.js`，加入 CI 与 `npm test`。
+
+## 2026-11-22（Phase 1：账号与云同步地基，免费灰度）
+
+- 新增 `api/`：Cloudflare Worker（`worker.js`）+ D1 表结构（`schema.sql`）+ `wrangler.toml`（name=math-pansgo-api，D1 binding DB）。只写代码和本地测试，未部署。接口：`POST /auth/request-code`（6 位验证码，10 分钟有效；同邮箱 60 秒冷却、每小时 5 次，同 IP 每小时 20 次；已注册与否响应一致）、`POST /auth/verify`（最多试 5 次，成功即作废；新用户记录服务邮件 / 营销邮件两类同意；发 30 天会话令牌）、`POST /auth/logout`、`GET /auth/me`、`GET /sync`、`PUT /sync/:dataset`（`base_updated_at` 不符返回 409 和云端现状）。验证码与会话令牌只存 SHA-256 哈希；CORS 白名单在 `ALLOWED_ORIGINS` 里配置，支持 `https://*.xxx.pages.dev`。发信走 `sendMail()` 抽象（Resend，`RESEND_API_KEY` 为 Worker secret）；`MAIL_DRY_RUN=1` 只写日志，仅调试用，生产必须是 `"0"`。
+- 前端：`assets/account.js`（页头「登录 / 账号」入口、邮箱验证码弹窗、会话管理）与 `assets/sync.js`（同步引擎）挂在首页、档案、错题本、期末补漏四个页面。本地优先，未登录时 sync.js 不挂钩子、不请求网络。同步 `cnmChildren.v1`、`cnmChildren.records.v1`、`cnmWrong.v1`、`cnmFinals.v1`：登录后拉云端 → 合并 → 写回本地 → 推上云；之后本地改动防抖 5 秒上传，409 重新拉取合并再传（最多 2 次）。合并是纯函数：档案按孩子 id、错题按 qid、诊断记录按记录 key、期末计划按整份较新者；删除靠上次同步的基线做三方推断，云端没有数据时不推断删除。
+- `assets/children.js` 编辑档案和设置学习进度时写 `updatedAt`；`finals/finals.js` 的 `savePlan` 写 `updatedAt`，供合并比较新旧。
+- 档案、错题本、期末补漏页的隐私说明改为「不登录不上传，登录（可选）后才同步」。
+- 新增 `tests/test_sync.js`（合并函数 + 两台设备的同步流程）、`tests/test_api.js`（验证码 / 限流 / CORS 纯逻辑，Worker 路由用 node:sqlite 内存库跑真实 `schema.sql`），已加入 CI 与 `npm test`。
+- Service Worker 缓存版本 v32 → v33，缓存清单加入 `assets/account.js`、`assets/sync.js`。
+
+## 2026-11-22（诊断按学习进度出题，#56）
+
+- 诊断开始页新增「学习进度」：上学期 / 下学期 / 已学完全年。默认按月份预选（9–1 月上学期，2–7 月下学期，8 月已学完全年），手动改动存进当前孩子的档案（没选孩子时存本机设置），只在同一学期内有效，过了学期回到按月份的默认值。
+- 选「上学期」时，整年级、整章和 URL 的 `grade` / `volume` / `chapter` 入口不再选本年级下册的知识点（还没学，不判薄弱，也不进学习路径）；低年级下册、semester 为「全」的点照常。沿先修边回溯不经过这个过滤。单点「选为目标」和 `target=` 是点名要测的，不过滤。URL 可加 `progress=上|下|全` 覆盖。
+- 引擎新增 `filterByProgress`、`defaultProgress`、`termKey`；`assets/children.js` 新增 `setProgress`，档案备份校验认 `progress` 字段。
+- Service Worker 缓存版本 v31 → v32。
+
+## 2026-11-20（薄弱科目补强：地理、生物、历史高中段与历史先修边）
+
+- 2026-11-20（高中地理）：按人教版（2019）补建必修第一册、必修第二册，选择性必修 1《自然地理基础》、选择性必修 2《区域发展》、选择性必修 3《资源、环境与国家安全》。新 ID `cng_h001`–`cng_h119`，119 点（必修一 33、必修二 22、选必一 30、选必二 16、选必三 18），476 题（数值题 12），先修边 226 条（hard 150，soft 76，连到初中地理 36 条，1.90 条/点；初中段 1.29）。课标 29 条（`cgs-hs-2017:`，对象 `geography_senior`）。新增 `domain`：自然地理基础、人文地理基础、区域发展、资源环境与国家安全。目录依据教师之家 2019 版必修两册目录与中学课本网「2019年审定人教版」选必三册目录，核对日期 2026-11-20，非官方阅读器核对，见 `docs/geography-hs-catalog-20261119.md`。
+- 2026-11-20（高中生物学）：按人教版（2019）补建必修 1《分子与细胞》、必修 2《遗传与进化》，选择性必修 1《稳态与调节》、选择性必修 2《生物与环境》、选择性必修 3《生物技术与工程》。新 ID `cnb_h001`–`cnb_h135`，135 点（必修一 35、必修二 29、选必一 28、选必二 20、选必三 23），540 题（数值题 48），先修边 253 条（hard 182，soft 71，连到初中生物 31 条，1.87 条/点；初中段 1.35）。课标 34 条（`cbs-hs-2017:`，对象 `biology_senior`）。新增 `domain`：分子与细胞、稳态与调节、生物技术与工程（「遗传与进化」「生物与环境」与初中同名共用）。目录来源同上，见 `docs/biology-hs-catalog-20261119.md`。
+- 2026-11-20（高中历史）：按统编版补建《中外历史纲要（上）》《中外历史纲要（下）》和选择性必修 1《国家制度与社会治理》、2《经济与社会生活》、3《文化交流与传播》，目录用当前流通的修订本（必修一 11 个单元 30 课，与 2019 年首印审定稿的 10 个单元 29 课不同，差异见 `docs/history-hs-catalog-20261119.md`）。新 ID `cnh_h001`–`cnh_h120`，120 点（必修一 38、必修二 25、选必一 22、选必二 19、选必三 16），480 题（数值题 3），先修边 300 条（hard 217，soft 83，连到初中历史 96 条，2.50 条/点）。课标 34 条（`chs-hs-2017:`，对象 `history_senior`）。新增 `domain`：国家制度与社会治理、经济与社会生活、文化交流与传播；必修沿用六个时代 `domain`。
+- 2026-11-20（初中历史先修边）：初中历史先修边由 141 条补到 213 条（hard 24 → 36，soft 117 → 177），密度 1.05 → 1.59 条/点。新增 72 条是跨课、跨单元、跨册的真实依赖（如辛亥革命与五四运动、洋务运动与戊戌变法、十月革命与苏联建设、一战与凡尔赛体系、冷战与东欧剧变），写在 `scripts/his_edges.py` 的 `extra(...)`，在传递约简之后写入（否则会被课序软边链约简掉）。拿不准的不连：初拟 81 条，审定时删去 9 条关系偏弱的（偏对照类的世界史与中国史边）。`scripts/his_build.py` 重建会带上这批边；在已有数据上增量写入用 `scripts/his_extra_edges.py`。
+- 2026-11-20（构建）：新增 `scripts/senior_lib.py`、`scripts/senior_build.py`，高中地理、生物、历史共用；各科入口 `scripts/{geo,bio,his}_hs_build.py` 只重写自己的 `_h` 点、题目、边和 `-hs-2017:` 课标，初中点与其他学科原样保留；`SENIOR_PARTIAL=1` 只编译已登记内容，供分册开发。`geo_build.py`、`bio_build.py`、`his_build.py` 改为只替换 `_j` 点，保留高中点及其连到初中的先修边和高中课标；重建顺序是先初中、后高中。`scripts/validate.py` 新增三科的高中 `domain`、`grade` 10–14、`semester` 上、`-hs-2017` 课标编号与课标对象的校验。
+- 2026-11-20（前端）：诊断页、知识图谱、首页、期末补漏计划都认三科的高中册次（必修一至选必三）：诊断页学段增加「高中」、年级标签增加五册；知识图谱年级下拉、册名、领域顺序、`grade=10`–`14` 参数；首页三科各显示五张高中卡片。`diagnose/engine.js` 的章节解析认高中历史的「第×单元 … 第N课」格式。选择题按原文输入时先做精确匹配，再做规范化匹配，因为基因型 Dd 与 dd 只差大小写。知识点静态页的年级文字：章节以「必修」「选必」开头的，改用该首词（原来物理必修三写成高三）。
+- 2026-11-20（测试）：新增 `tests/test_senior_batch.js`（高中三科点数范围、每点 4 题且 q1 与诊断题对齐、课标引用、边无悬空无重复无环、先修方向、密度、整册诊断范围，以及初中历史边密度 ≥ 1.4），并加入 CI 与 `npm test`。`tests/test_data_patch_batch.js` 的全站点数由 3550 改为 3924。
+- 全站知识点 3550 → 3924（地理 59 → 178，生物 66 → 201，历史 134 → 254），先修边 5329 → 6180，题目 14347 → 15843。
+- Service Worker 缓存版本 v29 → v30。
+- 题目审校：三科内容由多位作者分册写成，再由独立审校逐点复核事实、答案唯一性和重复题干，并把「正确选项最长」的比例压低（历史 70% → 35%，生物 67% → 26%）。仍属公开转述，没有逐页核对纸质课本或教育部课标 PDF；各目录文档里标了存疑点。
+- 已用 `scripts/deploy-cf.sh` 部署到 Cloudflare Pages（math.pansgo.com）：线上知识点 3924，sitemap 含三科全部 374 个新知识点页，抽查 `/kp/cng_h056`、`/kp/cnb_h065`、`/kp/cnh_h064` 返回 200，`sw.js` 为 v30。仅本地提交，未推送 GitHub。
+
+## 2026-11-19（数据修补批：科学锚定修正、两道单题与历史诊断题量）
+
+- 2026-11-19（Issue 42）：按教科版官方目录，把 11-10 保留的 7 个无同名课概念节点并入或删除。并入 2 个：「磁铁的两极」并入三下「磁极与方向」，「化石是怎样形成的」并入二下「挖掘恐龙“化石”」。删除 5 个：「植物的根、茎、叶」「物体是用什么做的」「动物的身体特征」「牢固的结构」「磁铁在生活中的应用」。旧编号 `cns_p007`、`cns_p023`、`cns_p029`、`cns_p037`、`cns_p053`、`cns_p058`、`cns_p060` 不再占用，写入 `data/id-aliases.json` 跳转。指向它们的硬先修改挂：茎和叶 ← 观察植物，古代生物的多样性 ← 挖掘恐龙“化石”，利用磁铁辨别方向 ← 比较力量的大小，磁极与方向 ← 利用磁铁辨别方向，建造塔台 ← 建造小房子。「让小车动起来」描述和第 3、4 题改为磁铁隔着距离吸动小车、离得越近吸引力越大。动物联欢会（扮演活动）、观察云（三上 U1 第 6 课，不依赖水珠）、二下「玩磁铁」课序（磁铁能吸引什么→比较力量的大小→让小车动起来→隔物吸铁→设计钓鱼玩具→我们来钓鱼）在 11-10、11-12 已对齐，本次只加回归测试。科学知识点 269 → 262，全站 3557 → 3550；科学先修边 337 → 329，题目 1076 → 1048。
+- 2026-11-19（构建）：`scripts/sci_build.py` 改为把科学条目原位替换回 `topics.json` / `dependencies.json` / `questions.json` / 课标文件，不再挪到文件末尾，也不再把 `questions.json` 写成单行，重跑后其他学科的行不会变；每册知识点数下限由 15 改为 12（一、二年级官方每册只有 13 课上下）。
+- 2026-11-19（Issue 53）：`cnm_p268_q3` 题干问了两件事（每份几个、还剩几个），答案只有 48。改为答案「6，48」，题干末尾加「（依次作答，用逗号隔开）」，判题按顺序逐项比较。`data/_qbatches/primary_g2.json` 同步。
+- 2026-11-19（Issue 54）：`cnm_h117_q3` 原题干「性质定理里，交线有几条？」缺条件。补成「直线 a 平行于平面 α，过 a 的平面 β 与平面 α 相交于直线 b……交线有几条？」，答案仍是 1，解析补上 a 平行于 b。`data/_qbatches/high.json` 同步。
+- 2026-11-19（Issue 34）：先复现再定位。用 d3e2dac 之前的 `diagnose/engine.js` 跑「历史七上整体诊断、全答对」，3 题就结束（科学三上同样 3 题，数学七上 40 题）。根因是筛查模式答对后沿 hard 与 soft 两种先修边推断整条链掌握，历史、科学的 soft 链长、hard 链短，末点连对 3 题就把整册标成掌握。11-07 的 d3e2dac 已改为筛查只沿 hard 先修推断，线上 `engine.js` 已含该修复；当前 HEAD 上历史七上至九下全答对、全答错、混合作答都跑满 40 题，与数学、科学一致，引擎本次不改。「3 题结束」仍会出现在单个知识点诊断：连续答对 3 题即判掌握并推断先修，所有学科一致。为此结果页对「单点诊断不到 8 题就结束」加了说明和「去做整体诊断」入口。`tests/test_data_patch_batch.js` 新增历史每年级、每册跑满上限，以及各学科单点诊断题量一致的回归。
+- Service Worker 缓存版本 v28 → v29。
+
 ## 2026-11-14（高中化学：对照 ICTR 2017 年版 PDF 核课标页码）
 
 - 2026-11-14：64 条 `cks-hs-2017` 的 `page_or_ref` 改为可引用来源页。依据是教育部课程教材研究所公开的《普通高中化学课程标准（2017年版）》人民教育出版社 2018 年 1 月第 1 版第 1 次印刷 PDF（ISBN 978-7-107-31841-2，sha256 `6a4758b769bff411baa8f7c68380bb29b78956fc1146e8cf033f60b744e3b35c`）。正文印刷页 = 该 PDF 页码 − 10。条目仍是公开转述，`verbatim` 保持 false，不是 2020 修订，也未冒称已核对教育部通知附件「以此为准2018年8月15日」电子稿。教育部教材〔2020〕3号称化学等其它学科修订仅涉及前言；与 ICTR 2020 年修订 PDF 比对，课程内容【内容要求】去空白后一致。主题代码仍按教材分册组织，不是课标原主题编号/名称。修正 16 条与课标明显不符的转述。id、domain 中文名和主题代码未改。未覆盖选修课程，选必二官方主题 3 仍无专条。B1.EX.02、B1.EX.03、B1.IN.01、B1.IN.03、B1.ST.02、B1.ST.05 还吸收了同主题学业要求。知识点、题目、先修和其他学科未改。因课标数据更新，`sw.js` 由 v25 改为 v26。仅本地修订，未推送、未部署。
@@ -673,3 +822,160 @@
 ## 2026-10-17（第一版）
 
 - 生成初稿：289 个正式知识点、18 个小学外部节点、567 条先修边；九下章目为“（暂拟）”。
+
+## 2026-11-23（复查报告：粘性第一批 61a624b 复测 + 9879dd0 周报）
+
+复查者视角重读两个提交的全部改动与被改文件现状。修复提交：`566897f`（复测合并与首页口径）、`bc649d4`（周报并发与多孩子口径）。`npm test` 全绿。未部署、未推送，`DIGEST_DRY_RUN` 保持 `"1"` 未动。
+
+### 逐条结论
+
+1. **复测状态机（assets/wrongbook.js）——状态机本身没问题；一处同步合并有问题，已修（见 2）。**
+   - 新条目 stage 0 / dueAt = ts + 1 天 / done false；老条目无字段按 ts + 1 天到期；同题再答错回 stage 0、dueAt = 新 ts + 1 天、done 清掉、count + 1；stage 0→1→2→3 的下一次间隔依次 3 / 7 / 15 天，stage 3 通过毕业并清 dueAt；未过 stage 不变、明天再测；已毕业条目 review 不改动。边界（dueAt 恰等于 now 算到期）与 `api/lib.js` 的 `computeDue` 一致，`test_digest.js` 有同规则对拍。
+   - 数量一致性：错题本页 `dueList(childId)` 与首页 `dueTotal()` 用同一个 `isDue`，单孩子时数一致，只差「算两遍的时间点」。多孩子时口径不同，见 4。
+2. **同步合并：认同是真问题，已修（`566897f`）。** 原规则 done 优先，一台毕业、另一台之后又答错回炉，合并后回炉被盖成「已毕业」，count / ts 是回炉的、进度却是毕业的；同理，较新一次「没过」复测（dueAt 更早）会被另一台 dueAt 更晚的旧进度盖掉。做法：条目加 `reviewedAt`（`record` 取 ts，`review` 取 now，未过也更新，已毕业的 no-op 不动）；`progressCmp` 在两边都带 `reviewedAt` 且不同时较新者胜，其余（老副本没有 reviewedAt、或相同）仍按 done > stage > dueAt。ts / count / chosen 的 pickNewer 规则不变。新增测试锁住：毕业后另一台回炉不被盖（两个方向）、旧副本（含 stage 更高 / 已毕业）不覆盖新进度、较新的未过复测不被盖、无 reviewedAt 的老副本与一边有一边没有时行为不变。
+3. **周报 Worker（api/）**
+   - 收件筛选：严格 `mail_consent = 1 AND COALESCE(digest_opt_out, 0) = 0`，营销同意与否无关——没问题（测试覆盖）。
+   - week_key：`isoWeekKey` 先 +8 小时再取日历日，周一 00:00 UTC（上海 08:00）落在当周；我另用 `Intl`（Asia/Shanghai）独立实现对拍 2019–2032 每 5 小时一个点共 22791 个，0 个不一致——没问题。
+   - 并发重复：**有问题，已修（`bc649d4`）。** 原来先查 `digest_log`、发送成功后才写，cron 与手动 `/admin/digest/run` 同时跑，或同一用户在两个并发请求里，会各发一封（新增测试先红：每人两封）。改为发送前 `INSERT OR IGNORE` 占位、`meta.changes < 1` 就跳过（计入 already_sent），发送失败或 `MAIL_DRY_RUN` 未真发时 `DELETE` 释放占位。代价：进程恰好死在占位之后、发送之前，该用户本周漏发一封（宁漏勿重）。
+   - 单个用户数据损坏：`parseData` 捕获 JSON 解析失败当没有数据，用户级处理有 try/catch，一人失败不拖垮整批；整页 `sync_data` 查询失败也只记该页失败后继续——没问题。
+   - 67 人量级：逐页（50 人）批量查 `sync_data`，不是逐人查；但每个发送用户还有 占位 1 次 + 首次生成 token 2 次（UPDATE + SELECT）+ 1 次发信 fetch。我用 67 个用户、桩发信实测：D1 查询 206 次 + 发信 67 次，共约 273 次子请求；dry-run 只有 5 次。**Workers 免费版单次调用子请求上限 50，付费版 1000：若线上是免费版，真发会在约 12 封后撞限。需要上级确认 Cloudflare 套餐**；撞限时已占位未发的用户若连释放占位也失败，会漏发当周（日志有 `release claim failed`）。未改：确认是付费版就不必动，免费版需要另行设计（分批多次触发或改批量发信）。
+   - 退订 token：`crypto.getRandomValues` 16 字节 = 128 位十六进制，不可猜；单独存 `users.digest_token`，只被 `/digest/unsub` 使用，测试确认拿它调 `/auth/me`、`/sync` 都是 401，不与会话 / 验证码混用——没问题。
+   - `/admin/digest/run`：`ADMIN_KEY` 未设（含空串）时先于方法与密钥判断直接 404，任何方法都是——没问题；密钥错 401，GET 405。
+   - HTML 转义：孩子名、标签、数字、退订链接都过 `escapeHtml`，测试用 `<b>小明</b>` 验证；孩子名另去控制字符、截 12 字——没问题。
+   - 日志明文邮箱：`digest.js` 与 cron 汇总日志只有用户 id 与计数，admin 返回体邮箱已打码——没问题。唯一例外是 `mail.js` 既有的 `MAIL_DRY_RUN=1` 调试日志会写明文收件人、正文与退订链接，生产为 `"0"`，保持现状。
+   - 另一处同源问题已修（`bc649d4`）：待复测数是全部孩子（含 guest 桶）合计，主题却写「{第一个孩子名}有 N 道错题待复测」，多孩子家庭会把兄弟姐妹的错题算到第一个孩子头上。现在只有恰好一个孩子档案时才带名字，多个孩子时主题为「知识图谱周报：有 N 道错题待复测」、问候语不带名字。这改的是原设计「第一个孩子的名字」，若上级倾向保留可单独回退该处。
+4. **首页复测卡（assets/home.js）：** 未登录或到期数 0 时 `hidden`，不渲染不占位（测试覆盖，含无 CnmWrong 脚本时不报错）——没问题。多孩子口径：**有问题，已修（`566897f`）**——首页是全部孩子合计，错题本页只显示当前孩子，两边数字可能对不上而文案没说明。新增 `CnmWrong.dueBuckets(now)`（有到期题的桶数），到期题分在多个孩子名下时卡片后缀「（全部孩子合计）」，单个孩子不显示。
+5. **sw.js v38：没问题。** 61a624b 改动的 `home.js`、`site.css`、`sync.js`、`wrongbook.js`、`diagnose/app.js`、`index.html`、`wrongbook/wrongbook.js`、`wrongbook/wrongbook.css` 都在 SHELL 里；版本 v37→v38 只升一版；SW 只处理同源 GET，`api.math.pansgo.com` 的响应不缓存也不在清单里；9879dd0 没改任何被缓存文件。复查修复后又改了 `assets/wrongbook.js` / `sync.js` / `home.js` / `index.html`，脚本与页面走网络优先，未再升版本，以免 v38 若尚未上线时多升一版；如果 v38 已经发出，部署时需由上级决定是否升 v39。
+6. **diagnose demo 的 null：没问题，真修对了。** `childBar()` 在演示模式 `return null`，开始页 / 答题页 / 结果页三处都改成 `const bar = childBar(...); if (bar) page.append(bar)`；`h()` 本身会跳过 null 子节点，其余 `page.append(...)` 的来源（`blindStartCard`、`excludedNote` 等）本就判空，`wrongbookLink()` 在 `h()` 里；正常模式 `childBar` 恒返回元素。已有静态测试锁住三处判空与「不得直接 append(childBar(...))」。
+
+### 没修的及理由
+
+- 退订链接是 GET：邮件安全网关预取链接可能误退订。属行业通行做法，改成确认页 / One-Click POST 属于功能改动，留给上级裁决。
+- `sync_data` 单页 50 人一次全载入内存：单条上限由同步接口限制，67 人量级远低于 Worker 内存上限，规模上去后再说。
+- 手动在周日触发会占掉上一周的 week_key，周一 cron 因换周会再发一次；只在手动真发时可能出现，当前 dry-run 阶段不影响。
+
+## 2026-11-23（第二批：英语「每日一句」并入本站，30 天起步）
+
+按 `~/english-daily-brief.md` 实现。只在本地提交，未部署、未推送，`DIGEST_DRY_RUN` 保持 `"1"` 未动。`npm test` 全绿（新增 5 个测试文件并入 npm test 与 CI；另有一个不进 CI 的浏览器端到端脚本）。
+
+### 提交
+
+| 哈希 | 内容 |
+|---|---|
+| `2e8b1d2` | 30 天句子表 `data/english/days.json`、`assets/english.js`（进度与解锁 / 复习规则）、`assets/activity.js`（学习打卡）、`english/scenes.js`（动画模板）、三个测试 |
+| `ef96125` | `/english/` 页面（index.html / app.js / style.css）、sw 缓存清单、`scripts/deploy-cf.sh` 发布清单、CI 步骤、浏览器端到端脚本 |
+| `a35f50a` | `sync.js` 新增 english / activity 两个数据集及合并规则，`api/lib.js` 放行白名单，错题复测与诊断完成接入打卡，同步测试 |
+| `fb3cfda` | 首页「今日学习」卡 + 学科区下方的英语入口，周报英语行，首页与周报测试 |
+
+### 第 8–30 天句子表（第 1–7 天按简报照抄）
+
+| 天 | 句子 | 意译 | 模板 | sceneProps |
+|---|---|---|---|---|
+| 8 | I am hungry. | 我饿了。 | emotion | mood=hungry |
+| 9 | I want an apple. | 我想要一个苹果。 | eat | food=apple, mode=want |
+| 10 | I eat an apple. | 我吃一个苹果。 | eat | food=apple, mode=eat |
+| 11 | I have a dog. | 我有一只狗。 | show | items=[dog], mode=have |
+| 12 | I can run. | 我会跑。 | run | — |
+| 13 | I can sing. | 我会唱歌。 | sing | — |
+| 14 | This is my mom. | 这是我妈妈。 | family | who=mom |
+| 15 | I like my mom. | 我喜欢我妈妈。 | family | who=mom, mode=like |
+| 16 | I sleep every night. | 我每晚睡觉。 | sleep | — |
+| 17 | I can sing a song. | 我会唱一首歌。 | sing | extra=song |
+| 18 | It is sunny. | 今天天气晴朗。 | weather | kind=sunny |
+| 19 | It is rainy. | 今天在下雨。 | weather | kind=rainy |
+| 20 | I am sleepy. | 我困了。 | emotion | mood=sleepy |
+| 21 | I like milk and cake. | 我喜欢牛奶和蛋糕。 | eat | food=milk, food2=cake, mode=like |
+| 22 | I like cats and dogs. | 我喜欢猫和狗。 | show | items=[cat, dog], mode=like |
+| 23 | I read a book at night. | 我晚上读一本书。 | read | when=night, item=book |
+| 24 | I swim in the sun. | 我在阳光下游泳。 | swim | sun=true |
+| 25 | It is rainy at night. | 晚上下雨。 | weather | kind=rainy, night=true |
+| 26 | I want to swim. | 我想去游泳。 | swim | mode=want |
+| 27 | I am happy at home. | 我在家很开心。 | emotion | mood=happy, place=home |
+| 28 | I have a cat at home. | 我家里有一只猫。 | show | items=[cat], mode=have, place=home |
+| 29 | I like my mom and dad. | 我喜欢我的爸爸妈妈。 | family | who=[mom, dad], mode=like |
+| 30 | I like my family. | 我喜欢我的家人。 | family | who=all, mode=like |
+
+约束核对（`tests/test_english_data.js` 锁住）：每句 3–6 词；`words` 逐词覆盖全句、每词有中文；每句 3 个换词变体，只换一个词，且同一句的变体换的是同一个位置（页面据此做「换词造句」的空位）；`and / in / at / the / to` 等小词只在第 21–30 天出现；每句都带预留的 `audio: null`。前 20 天只用 be / have / like / can / want / 基础动词；难度从「I am X」逐步到带 and / 地点短语的句子。
+
+### 模板清单（10 个，`english/scenes.js`，CSS / SVG 动画，`prefers-reduced-motion` 下不播放）
+
+| 模板 | 用于第几天 |
+|---|---|
+| emotion（表情：happy / hungry / sleepy，可加房子） | 1, 8, 20, 27 |
+| show（指物展示：小人指着道具，like 时飘爱心） | 2, 11, 22, 28 |
+| eat（吃喝：eat 咀嚼 / want 想法泡泡 / like 爱心） | 3, 9, 10, 21 |
+| swim（游泳，含岸边想去游泳、太阳） | 4, 24, 26 |
+| family（家人，指着妈妈 / 爸爸 / 全家） | 5, 14, 15, 29, 30 |
+| read（白天 / 夜晚读书，story 加星星） | 6, 7, 23 |
+| run（跑步） | 12 |
+| sing（唱歌，song 音符更多） | 13, 17 |
+| sleep（夜晚睡觉） | 16 |
+| weather（晴天 / 雨天 / 雨夜） | 18, 19, 25 |
+
+道具图 7 个：apple、milk、cake、cat、dog、book、story。固定简笔小人只有一套（中性配色，妈妈 / 爸爸只靠发型与裙子区分）。
+
+### 产品口径落地
+
+- **每日闭环**：听（常速 / 慢速，逐词高亮）→ 动画猜意思 → 三层翻译折叠（逐词对照 / 字面连读 / 整句意译，词与译词同色）→ 拆词发音 → 跟读（可选，不进打卡）→ 词卡排序 → 换词造句 → 三项打卡（翻开任一层翻译即勾「猜出意思」、排对即勾、换了一个词即勾「造句」）→ 全满才能点完成。
+- **解锁**：下一句 = 最小的未学 day；一个自然日（本地时区）只能完成 1 句，学完当天显示完成卡与明日预告，30 句学完显示完成态与「敬请期待下一阶段」。
+- **复习**：完成序号 n0 的句子在学到第 n0+2、n0+4、n0+7、n0+15 句那天各回炉一次（`reviews[day] = {dueOrd, doneOrds}`），形式为词卡排序 + 听写，不占新句名额；做完一轮 `dueOrd` 顺延，四轮后 `dueOrd=null` 不再到期。一天最多列 5 条。
+- **朗读**：`speechSynthesis`（优先 en-US），有 `boundary` 事件按事件推进高亮，没有就按词长估算；浏览器没有朗读时给文字提示、仍做高亮，流程不被挡住；听写在无语音时改成凭动画记忆写。`audio` 字段只在数据层预留，页面本批不读。
+- **孩子**：复用档案；有档案时顶部选孩子，没档案用 guest 桶，guest 有进度时选单里多一项「未建档时学的」。
+
+### activity 接入点（`cnmActivity.v1`）
+
+1. **每日一句完成**：`assets/english.js` 的 `completeDay` 成功写入进度后调用 `CnmActivity.mark`（任何调用方都会打卡；复习不打卡）。
+2. **错题复测通过**：`wrongbook/wrongbook.js` 的 `doReview`，`CW.review` 成功且 `passed` 时 mark（含 guest 桶）。
+3. **诊断完成**：`diagnose/app.js` 的 `saveToChild`——这是现成的「做完一次诊断」落点。只在该孩子**首次存下这条诊断记录**（`CC.hasRecord` 为假）时 mark，所以重新打开已存的结果页、换孩子重渲染都不会重复打卡。**没有接入的情形**：演示模式、没有选孩子档案（诊断记录本身也不存）、一题没答的诊断——这些不 mark。没有用 `renderResult` 当回调，是因为它在「继续未清除的存档」时也会跑，会把几天前已完成的诊断记成今天。
+
+`tests/test_english_sync.js` 用静态断言锁住这三处接入与四个页面引入了 `assets/activity.js`。
+
+### 同步
+
+`sync.js` 数据集由 4 个增至 6 个（`english`=`cnmEnglish.v1`、`activity`=`cnmActivity.v1`），`api/lib.js` 的 `DATASETS` 白名单同步放行（worker 只靠 `isDataset`，不需另改；D1 表无需迁移，`sync_data` 的 dataset 是自由文本）。合并规则：english 的 `done` 按 day 取并集、同一天取 `at` 晚者（相同取本地）；`reviews` 按 day 取并集，`doneOrds` 取并集，下一轮 `dueOrd` 按合并后做过的轮数与 n0 重算；activity 日期取并集去重排序。两者都不做删除推断。测试覆盖纯合并函数和两台设备经假云端的完整同步流程。
+
+### 首页与周报
+
+- 首页 `#due-home` 由一行链接升级为「今日学习」卡：待复测 N 题（沿用第一批口径——全部孩子合计，分散在多个孩子名下时标「（全部孩子合计）」，没有改成当前孩子口径）、今日英语一句（未学 / 已完成 / 30 句已学完）、到期旧句复习 M 句、连续学习 S 天；英语与连续天数取站内当前孩子（`CnmChildren.current()`，没有则 guest）。登录用户卡常在；未登录时当前桶有英语或打卡进度才显示游客版。学科区下方加全访客可见的「英语每日一句 · 每天 3 分钟 →」。数字条、学科胶囊、登录入口、统计埋点、页脚友链都没动，`test_home.js` 里加了静态核对。第一批的两条首页测试随之改了断言：登录用户没有到期题时卡片仍在、只隐藏待复测一行。
+- 周报：`summarizeUser` 多算 `english = {week, total, streak}`，正文加一行「英语每日一句：本周学了 N 句，连续学习 S 天」。`week` 是最近 7 天完成的新句数（与前端 `weekStats` 同口径，各孩子 / guest 桶相加）；`streak` 取各桶中最长的当前连续段，以发送日的 Asia/Shanghai 日期为锚（当天没打卡就从前一天数，所以周一早上周日打过卡仍连着）。有英语数据才加这一行；**只有英语也可发**，但只有「本周学过或仍在连续打卡」才算有内容——学完很久且没在打卡的账号仍按没内容跳过，免得每周发空小结（若上级想放宽成「有过英语数据就发」，改 `digest.js` 的 `englishFresh` 一处即可）。原有四项与跳过规则、`items` 字段形状不变（仅在有英语数据时多两个字段）。
+
+### 测试
+
+- 新增并入 npm test 与 CI：`test_english_data.js`（8 项）、`test_english_logic.js`（13 项）、`test_activity.js`（7 项）、`test_english_sync.js`（8 项）；`test_digest.js` 新增 5 项（含「只有英语的用户不被跳过、正文含英语行」）；`test_home.js` 改 2 项、新增 3 项；`test_api.js` 的数据集清单断言加了两项。
+- `tests/test_english_browser.js`：真实 Chrome 走完整的一天（翻开翻译、排序、造句、完成、刷新仍是完成态、过一天解锁第 2 句、复习排序 + 听写、首页卡片），10 项通过。同 `test_children_browser.js`，需要本机 Chrome，不进 CI / npm test。
+- 最终 `npm test` 退出码 0，`VALIDATION PASSED`、`VERIFICATION PASSED`。
+
+### 需要上级知道的
+
+- **sw 版本没有再升**：HEAD 已是 `v39`（上一批复查提交升的），且 `test_questions_split.js` 固定断言 `v39`；本批新增的 `english/*`、`assets/english.js`、`assets/activity.js`、`data/english/days.json` 都加进了 v39 的清单。若 v39 已经部署过，需要另升一版并同步改那条断言。
+- **部署清单**：`scripts/deploy-cf.sh` 已加 `english/` 与 `data/english/`；不加的话页面会 404。
+- **已知局限**：复习按完成序号计，30 句学完后序号不再增长，所以第 16–30 句的第 7、15 次回炉可能永远排不到；学完后的巩固留给下一阶段。动画和 TTS 在真实手机浏览器 / 有真实语音的环境下只在桌面 Chrome 里看过静态帧与流程，iOS Safari 的语音与 `boundary` 事件行为未实测。
+- 未做：分年级（二期）、录制音频、sitemap 收录 `/english/`（`test_kp_pages.js` 固定了 sitemap 条数，没有顺手改）。
+
+### 复核修正（2026-11-23）
+
+- **复习尾部已修**：30 句学完后，`todayState` 按「学完后每过一个自然日、序号视同 +1」推进，第 16–30 句的第 7、15 天回炉仍能按期出现（第 30 句第 4 轮在学完后第 15 天到期）。`test_english_logic.js` 加一例覆盖。上面「已知局限」里「第 16–30 句的第 7、15 次回炉可能永远排不到」一条作废。
+- **sw 升 v40**：v39 已在线上，缓存清单变了必须换版才能推给老用户；`sw.js` VERSION v39→v40，`test_questions_split.js` 断言同步改到 v40。
+
+## 英语每日一句：慢速听改为逐词慢读 + 点词单读（2026-11-23）
+
+用户实测反馈：3–6 个词的句子把 rate 从 1 拉到 0.6 只是变调变慢，听不出词界，对单个词也没帮助。只改 `/english/` 前端与 `assets/english.js` 的常量，没动 `api/`、`data/english/days.json` 结构、三项打卡判定与同步数据结构。
+
+### 改动
+
+- **逐词慢读**：「慢速听」按钮改为「逐词慢读」，「慢速跟读」同步改成同一个行为（同一问题，同一处修）。按词序一词一个 utterance，每词 `rate 0.75`，词与词之间停 420ms（要求区间 350–500ms），读到哪个词就高亮哪个词。高亮由队列自己推进，不依赖 `boundary` 事件。「听一遍」「常速跟读」仍是整句常速朗读，没动。
+- **点词单读**：今日句里的每个词、拆词区的词卡都可点（句子词用 `role=button` + `tabindex`，支持 Enter / 空格）。**第一下常速读该词；3 秒内再点同一个词读慢速（`rate 0.6`）**，读时高亮该词。取的是「第二次点击慢读」，没有加小喇叭按钮（词卡本身是 button，嵌套按钮不合法）；长按没做。拆词区标题与步骤提示里写明了「点一下听，再点一下慢读」。
+- **降级**：没有英语语音时，逐词慢读与点词按同样的词序和节奏（按词长估算每词时长 + 同样停顿）走文字高亮，并显示原有的「没有英语朗读」提示。有语音但 `onend` 迟迟不来时，每词另设估算时长 +2.5 秒的兜底，避免队列卡死。
+- 实现：`assets/english.js` 新增常量 `WORD_SLOW`（rate 0.75、gapMs 420、区间 350–500）、`WORD_TAP`（rate 1、slowRate 0.6、重复点窗口 3 秒）与纯函数 `wordPlan(words)`、`tapPlan(word, idx, slow)`；`english/app.js` 新增 `speakSeq(steps, opts)`，逐词慢读与点词单读共用同一套队列机制。
+
+### 测试与版本
+
+- sw 升 **v41**（`test_questions_split.js` 断言同步），缓存清单没有新增文件，所以无需改清单；`.github/workflows/ci.yml` 与 `package.json` 加入新测试。
+- 新增 `tests/test_english_slowread.js`（9 项）：常量、`wordPlan` 词序 / 停顿 / 末词不停、`tapPlan` 常速与慢速；用假 `speechSynthesis` 跑真实的 `speakSeq`，核对读出的词序与 rate、高亮序列（含最后清除）、词间停顿确实存在、无语音降级节奏、新朗读打断旧队列；以及页面接线与 sw 版本的静态核对。不测真实语音。
+- `npm test` 退出码 0，`VALIDATION PASSED`、`VERIFICATION PASSED`；`tests/test_english_browser.js`（真实 Chrome）10 项仍通过。
+
+### 需要上级知道的
+
+- **没动**：旧句复习听写里的「慢速播放」仍是整句 rate 0.6——听写要靠听，逐词读出来会降低难度，且简报没点名；若要一起改，把 `reviewCard` 里那个按钮接到 `speakSeq(EN.wordPlan(tokens))` 即可。
+- **未实测**：iOS Safari / 真机语音下的停顿手感（420ms 是按简报区间取的中值，需要时调 `WORD_SLOW.gapMs`）；桌面 Chrome 里只验证了无语音降级与页面流程。
+- 只做了本地提交，未部署、未推送；v41 上线前需要部署（`scripts/deploy-cf.sh`）。

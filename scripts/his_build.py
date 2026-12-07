@@ -17,12 +17,13 @@ from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from std_check import apply_check  # noqa: E402
 
 import his_g7  # noqa: E402,F401
 import his_g8  # noqa: E402,F401
 import his_g9  # noqa: E402,F401
 import his_edges  # noqa: E402,F401
-from his_lib import HARD, CODE_OF, STANDARD_ROWS, TOPICS, chapter, check_question, materialise_questions  # noqa: E402
+from his_lib import EXTRA, HARD, CODE_OF, STANDARD_ROWS, TOPICS, chapter, check_question, materialise_questions  # noqa: E402
 from his_figs import figure_for  # noqa: E402
 from verify_questions import verify_all  # noqa: E402
 
@@ -45,7 +46,7 @@ def dump(name, data):
 
 
 def is_his_topic_id(tid):
-    return str(tid).startswith("cnh_")
+    return str(tid).startswith("cnh_j")
 
 
 def reaches(adj, src, dst, hard_only):
@@ -106,6 +107,7 @@ def build_standards():
             "verbatim": False,
             "text_status": "公开转述，未与《义务教育历史课程标准（2022年版）》逐页核对",
         })
+    apply_check(items)
     return id_of, items
 
 
@@ -132,12 +134,8 @@ def rank_of(spec):
     return spec["grade"] * 2 + (1 if spec["semester"] == "下" else 0)
 
 
-def main():
-    topics = load("topics.json")
-    deps = load("dependencies.json")
-    questions = load("questions.json")
-    standards = load("cn-curriculum-standards.json")
-
+def order_topics():
+    """按册、单元排序，再让硬先修排在后续点之前。就地改写 TOPICS；成功返回 0。id 按这个顺序编号。"""
     order = {t["key"]: i for i, t in enumerate(TOPICS)}
     TOPICS.sort(key=lambda t: (rank_of(t), t["unit"], order[t["key"]]))
     pre = defaultdict(set)
@@ -156,6 +154,18 @@ def main():
             print("硬先修成环", file=sys.stderr)
             return 1
     TOPICS[:] = out
+    return 0
+
+
+def main():
+    topics = load("topics.json")
+    deps = load("dependencies.json")
+    questions = load("questions.json")
+    standards = load("cn-curriculum-standards.json")
+
+    order = {t["key"]: i for i, t in enumerate(TOPICS)}
+    if order_topics() != 0:
+        return 1
     by_vol = Counter("%d%s" % (t["grade"], t["semester"]) for t in TOPICS)
     for k in VOLUMES:
         n = by_vol[k]
@@ -168,9 +178,9 @@ def main():
         return 1
 
     base_topics = [t for t in topics if not is_his_topic_id(t.get("id"))]
-    base_deps = [e for e in deps if not is_his_topic_id(e.get("topicId")) and not is_his_topic_id(e.get("prerequisiteId"))]
+    base_deps = [e for e in deps if not is_his_topic_id(e.get("topicId"))]
     base_questions = [q for q in questions if not is_his_topic_id(q.get("topicId"))]
-    base_items = [it for it in standards.get("items", []) if not str(it.get("id", "")).startswith("chs-")]
+    base_items = [it for it in standards.get("items", []) if not str(it.get("id", "")).startswith("chs-2022")]
 
     id_of_std, new_items = build_standards()
     used_std = {t["std"] for t in TOPICS}
@@ -279,6 +289,23 @@ def main():
         })
 
     merged_deps, dropped = reduce_history(base_deps + new_edges)
+    existing_pairs = {(e["topicId"], e["prerequisiteId"]) for e in merged_deps}
+    for src, dst, strength, reason in EXTRA:
+        if src not in id_of or dst not in id_of:
+            print("补边指向未登记的知识点：%s → %s" % (src, dst), file=sys.stderr)
+            return 1
+        if index[dst] >= index[src] or rank_of(by_key[dst]) > rank_of(by_key[src]):
+            print("补边先修不早于后续：%s 依赖 %s" % (src, dst), file=sys.stderr)
+            return 1
+        if strength not in ("hard", "soft") or not str(reason).strip():
+            print("补边强度或理由不合法：%s → %s" % (src, dst), file=sys.stderr)
+            return 1
+        pair = (id_of[src], id_of[dst])
+        if pair in existing_pairs:
+            print("补边与已有边重复：%s → %s" % pair, file=sys.stderr)
+            return 1
+        existing_pairs.add(pair)
+        merged_deps.append({"topicId": pair[0], "prerequisiteId": pair[1], "strength": strength, "reason": reason})
     his_edges_out = [e for e in merged_deps if is_his_topic_id(e["topicId"])]
     if any(not is_his_topic_id(e["prerequisiteId"]) for e in his_edges_out):
         print("历史边连到了其他学科", file=sys.stderr)
@@ -307,7 +334,7 @@ def main():
         "issuer": "中华人民共和国教育部",
         "year": 2022,
         "stage": "第四学段（7–9年级）",
-        "note": "条目是对历史课标中国史、世界史内容要求的公开转述，不是逐页核对的原文。verbatim 为 false，page_or_ref 为「待核」。编号 chs-2022 是本图谱编的，不是教育部原编号。七上按2024秋修订统编目录，七下按2025春，八上按2025秋，八下按2026春，九上按2026秋修订目录；九下修订版公开目录未上线，暂按现行统编九年级下册。",
+        "note": "条目是对历史课标中国史、世界史内容要求的公开转述，不是逐页核对的原文。verbatim 为 false。2026-11-22 已逐条对照人教社电子书《义务教育历史课程标准（2022年版）》，page_or_ref 为课标印刷页码，1 条（CM.03）按课标原文改写，4 条库存多出课标未点名的内容、留待裁决（见各条 text_status）。编号 chs-2022 是本图谱编的，不是教育部原编号。七上按2024秋修订统编目录，七下按2025春，八上按2025秋，八下按2026春，九上按2026秋修订目录；九下修订版公开目录未上线，暂按现行统编九年级下册。",
     }
     for k, v in kept_std.items():
         standards_out[k] = v
@@ -338,9 +365,9 @@ def main():
     again_q = load("questions.json")
     again_s = load("cn-curriculum-standards.json")
     again_topics = [t for t in again_t if not is_his_topic_id(t.get("id"))]
-    again_deps = [e for e in again_d if not is_his_topic_id(e.get("topicId")) and not is_his_topic_id(e.get("prerequisiteId"))]
+    again_deps = [e for e in again_d if not is_his_topic_id(e.get("topicId"))]
     again_qs = [q for q in again_q if not is_his_topic_id(q.get("topicId"))]
-    again_items = [it for it in again_s.get("items", []) if not str(it.get("id", "")).startswith("chs-")]
+    again_items = [it for it in again_s.get("items", []) if not str(it.get("id", "")).startswith("chs-2022")]
     if again_topics != base_topics or again_deps != base_deps or again_qs != base_questions or again_items != base_items:
         print("其他学科数据在写回后发生了变化", file=sys.stderr)
         return 1
